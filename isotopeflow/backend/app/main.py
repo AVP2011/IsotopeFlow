@@ -54,6 +54,7 @@ app.include_router(waste_router, prefix="/api/v1")
 
 
 @app.get("/health", tags=["System Health"])
+@app.get("/api/v1/health", tags=["System Health"])
 def health_check():
     """Health status and database connectivity check."""
     db_ok = check_db_connection()
@@ -63,3 +64,4 @@ def health_check():
         "environment": settings.env,
         "version": settings.version,
     }
+
