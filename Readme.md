@@ -290,13 +290,13 @@ Existing research remains fragmented across isolated domains: nuclear physics, G
                                          ▼
 +-----------------------------------------------------------------------------------+
 |                              CENTRAL DATA PLATFORM                                |
-|  [ Real-Time Data Ingestion ]    [ Data Pipeline / ETL ]    [ Event Bus (Kafka) ] |
+|  [ Real-Time Data Ingestion ]    [ Data Pipeline / ETL ]    [ Async Workers ]     |
 +-----------------------------------------------------------------------------------+
                                          │
                                          ▼
 +-----------------------------------------------------------------------------------+
 |                                 DATA STORAGE LAYER                                |
-|  [ PostgreSQL (Relational/Orders) ]  [ TimescaleDB (Telemetry) ]  [ Redis Cache ] |
+|  [ PostgreSQL (all relational + telemetry data) ]  [ Redis Cache (optional) ]     |
 +-----------------------------------------------------------------------------------+
                                          │
                                          ▼
@@ -341,12 +341,12 @@ Existing research remains fragmented across isolated domains: nuclear physics, G
 
 #### Engine 2: Supply & Logistics Intelligence Engine
 * **Purpose:** Generate optimal target irradiation schedules for cyclotrons/reactors and compute real-time decay-aware vehicle routing for couriers.
-* **Tech:** Python (PuLP / SciPy MILP), OR-Tools, Google Maps API, WebSockets.
+* **Tech:** Python (PuLP / SciPy MILP), OR-Tools, OpenRouteService API (free) + Leaflet.js, WebSockets.
 * **Output:** Optimal target load timestamps and live turn-by-turn decay routing.
 
 #### Engine 3: Decay & Utilization Intelligence Engine
 * **Purpose:** Continuously monitor decay curves of active inventory, generator elution states, and patient injection timing.
-* **Tech:** Python decay calculation algorithms, Redis real-time cache.
+* **Tech:** Python decay calculation algorithms, PostgreSQL with computed decay views (Redis cache: optional future optimisation).
 * **Output:** Real-time remaining usable activity ($A_{\text{usable}}$) and elution schedule recommendations.
 
 #### Engine 4: Waste & Recovery Intelligence Engine (**NOVEL EXTENSION**)
@@ -367,14 +367,14 @@ When actual patient consumption, dose cancellation, and residual waste metrics a
 
 | Operational Metric | Current Literature / Traditional Systems | Proposed IsotopeFlow Platform | Quantitative Advantage |
 | :--- | :--- | :--- | :--- |
-| **Architecture** | Data silos; manual phone/fax orders; static ERPs. | Unified microservices with open REST/gRPC API gateway. | 100% digital data flow; sub-second transmission. |
-| **Demand Forecasting** | Static historical averages or manual hospital estimates. | Hybrid XGBoost-LSTM ML model with decay integration. | >35% reduction in forecasting error (MAE). |
-| **Production Scheduling** | Manual daily batching; reactor/cyclotron thermal risks. | Physics-informed Optimization Engine (PuLP MILP). | Maximizes target yield; eliminates overheating. |
-| **Logistics Routing** | Fixed courier routes; offline mathematical models. | Live API-driven Decay-Aware Vehicle Routing (GPS). | >40% reduction in transit decay waste. |
-| **QC & Compliance** | Manual paper QC logs signed physically in hot cells. | Digital GMP QC Release Gate filtering dispatches. | 100% automated regulatory audit trail. |
-| **Decision Support** | Black-box AI or static manual intuition. | TreeSHAP Explainable AI displaying feature graphs. | $>65\%$ increase in operational user trust. |
-| **End-of-Life Management** | Unmonitored disposal; manual decay logbooks. | Waste Intelligence Engine classifying 3 pathways. | Automated regulatory clearance & nuclide recovery. |
-| **Lifecycle Loop** | Open-loop (linear production to waste). | Closed-loop (waste data feeds future ML forecasts). | Self-optimizing zero-waste supply chain. |
+| **Architecture** | Data silos; manual phone/fax orders; static ERPs. | Modular FastAPI monolith with open REST API gateway; PostgreSQL; Docker Compose. | 100% digital data flow; sub-second transmission. |
+| **Demand Forecasting** | Static historical averages or manual hospital estimates. | Hybrid XGBoost quantile-regression model with decay integration. | **[Target Research Benchmark — to be verified in M3]** >35% reduction in forecasting error (MAE) vs. naive baseline. |
+| **Production Scheduling** | Manual daily batching; reactor/cyclotron thermal risks. | Physics-informed Optimization Engine (OR-Tools / PuLP). | Maximizes target yield; eliminates overheating. |
+| **Logistics Routing** | Fixed courier routes; offline mathematical models. | Decay-Aware Vehicle Routing (OpenRouteService + OR-Tools). | **[Target Research Benchmark — to be verified in M4]** >40% reduction in transit decay waste vs. naive routing. |
+| **QC & Compliance** | Manual paper QC logs signed physically in hot cells. | Digital GMP QC Release Gate (advisory; requires human RSO sign-off). | Automated AERB-traceable audit trail. |
+| **Decision Support** | Black-box AI or static manual intuition. | TreeSHAP Explainable AI displaying feature graphs. | **[Target Research Benchmark — based on Paper 11; to be validated in user study]** Trust improvement analogous to >65% reported in clinical imaging XAI. |
+| **End-of-Life Management** | Unmonitored disposal; manual decay logbooks. | Waste Intelligence Engine classifying 3 pathways (advisory). | Automated regulatory clearance tracking & BARC nuclide recovery scoring. |
+| **Lifecycle Loop** | Open-loop (linear production to waste). | Closed-loop (waste data feeds future ML forecasts). | Self-optimizing low-waste supply chain. |
 
 ---
 
@@ -383,11 +383,11 @@ When actual patient consumption, dose cancellation, and residual waste metrics a
 For the Bachelor of Engineering Major Project, the project scope is clearly demarcated into implementable software components versus research modeling boundaries:
 
 ### Fully Implemented Software Prototype (Scope)
-* **Backend API & Database:** PostgreSQL, Redis, FastAPI microservices architecture with OAuth2 JWT RBAC.
-* **Four Intelligence Engines:** Python-based Demand Forecasting (XGBoost), Physics-Informed Scheduling (PuLP), Decay Routing (OR-Tools + Maps API), and Waste Intelligence Rules Engine.
-* **Role-Based Dashboards:** Responsive React/Next.js frontend consoles for Hospitals, Radiopharmacies, Production Hubs, Logistics Couriers, and Waste Managers.
+* **Backend API & Database:** PostgreSQL + FastAPI modular monolith with JWT RBAC; deployed via Docker Compose. Redis is out of scope for the prototype (marked optional/future).
+* **Four Intelligence Engines:** Python-based Demand Forecasting (XGBoost quantile regression), Physics-Informed Scheduling (OR-Tools/PuLP), Decay-Aware Routing (OpenRouteService API + Leaflet.js, free tier), and Waste Intelligence Rules Engine.
+* **Role-Based Dashboards:** Next.js (App Router) frontend consoles for Hospitals, Radiopharmacies, Production Hubs, Logistics Couriers, and Waste Managers.
 * **Explainability Console:** TreeSHAP visual force plots embedded in decision-support interfaces.
-* **Dataset Strategy:** Published literature parameters + IAEA/AERB regulatory benchmarks + simulated operational multi-hospital telemetry.
+* **Dataset Strategy:** Published literature parameters + IAEA/AERB regulatory benchmarks + explicitly labelled `SYNTHETIC` multi-hospital demand telemetry.
 
 ### Research Prototype & Policy Model (Out of Scope for Physical Execution)
 * Physical radiopharmaceutical manufacturing, hot cell operation, or cyclotron target irradiation.

@@ -12,7 +12,7 @@ d:\Projrcts\MedSynAI\
 ├── Readme.md                               ← Research matrix + literature review ✅
 ├── Systematic_Literature_Review_and_System_Architecture.md ← duplicate of Readme ✅
 │
-├── isotope-dashboard/                      ← EXISTING FRONTEND (Vite + React)
+├── isotope-dashboard/                      ← EXISTING FRONTEND (Vite + React, research demo)
 │   ├── src/
 │   │   ├── App.tsx                         ← 692-line single-file research demo ✅
 │   │   ├── App.css, index.css, main.tsx
@@ -21,22 +21,12 @@ d:\Projrcts\MedSynAI\
 │   ├── vite.config.ts
 │   └── dist/                              ← Built output present
 │
-├── aryan/                                  ← Research PDFs (literature references)
-│   ├── 01_OECD_NEA/, 02_IAEA/
-│   ├── Current Trends in the Supply...pdf
-│   ├── Data Mining in Healthcare.pdf
-│   ├── Leveraging AI to Build Agile...pdf
-│   ├── Production Review of Accelerator...pdf
-│   └── Technetium-99m Supply Chain.pdf
+├── isotopeflow/                            ← Production platform (M1 + M2 complete ✅)
+│   ├── backend/
+│   └── docker-compose.yml
 │
-├── chetan/                                 ← Additional research PDFs
-│   ├── Predicting hospital outpatient.pdf
-│   └── The ethical requirement of explainability...pdf
-│
-├── BE project template.pptx               ← Presentation template
-├── BE_project_template_IsotopeFlow.pptx
-├── slides_dump.txt / slides_dump_utf8.txt
-└── update_ppt.py                          ← Python PPT update script
+├── implementation_plan.md
+└── update_ppt.py
 ```
 
 ---
@@ -83,33 +73,33 @@ A comprehensive 851-line architecture design document. Covers:
 
 ---
 
-## 3. What Is Missing (Everything That Needs To Be Built)
+## 3. Component Build Status
+
+> **Note:** Milestone 1 (Physics Core) and Milestone 2 (Platform Core & RBAC) are **fully implemented and all 42 tests pass**. The table below reflects current state.
 
 | Component | Status |
 |---|---|
-| FastAPI backend | ❌ Not started |
-| PostgreSQL database | ❌ Not started |
-| Alembic migrations | ❌ Not started |
-| Authentication / JWT / RBAC | ❌ Not started |
-| Isotope knowledge base (DB) | ❌ Not started |
-| Hospital management module | ❌ Not started |
-| Radiopharmacy module | ❌ Not started |
-| Production module | ❌ Not started |
-| Order management | ❌ Not started |
-| Inventory management | ❌ Not started |
-| Decay engine (real math) | ❌ Not started |
-| Decay-aware logistics module | ❌ Not started |
-| Demand forecasting module | ❌ Not started |
-| Waste intelligence module | ❌ Not started |
-| Recovery knowledge base | ❌ Not started |
-| Decision support engine | ❌ Not started |
-| Role-based dashboards (production Next.js) | ❌ Not started |
-| Docker / Docker Compose | ❌ Not started |
-| Pytest test suite | ❌ Not started |
-| Real decay calculations | ❌ Not started (mock data only) |
-| Synthetic data generator | ❌ Not started |
-
-The existing `isotope-dashboard` is kept as-is (research demo). All production code will go in a new top-level directory.
+| FastAPI backend | ✅ Completed (M2) |
+| PostgreSQL database | ✅ Completed (M2 — Docker Compose) |
+| Alembic migrations | ⚠️ Pending (Phase B — M2 India-Adaptation patch) |
+| Authentication / JWT / RBAC | ✅ Completed (M2) |
+| Isotope knowledge base (DB) | ✅ Completed (M2 — IAEA-seeded) |
+| Decay engine (real math) | ✅ Completed (M1 — Bateman + dispatch back-calc) |
+| Supply chain simulation baseline | ✅ Completed (M1 — P1/P2/P3 policy simulator) |
+| Hospital management module | ❌ Not started (M3+) |
+| Radiopharmacy module | ❌ Not started (M3+) |
+| Production module | ❌ Not started (M3+) |
+| Order management | ❌ Not started (M3+) |
+| Inventory management | ❌ Not started (M3+) |
+| Decay-aware logistics module | ❌ Not started (M4) |
+| Demand forecasting module | ❌ Not started (M3) |
+| Waste intelligence module | ❌ Not started (M5) |
+| Recovery knowledge base | ❌ Not started (M5) |
+| Decision support engine | ❌ Not started (M5) |
+| Role-based dashboards (Next.js) | ❌ Not started (M5) |
+| Docker / Docker Compose | ✅ Completed (M2) |
+| Pytest test suite | ✅ Completed (42 passing tests) |
+| Synthetic data generator | ❌ Not started (M3 — Step 3.1) |
 
 ---
 
@@ -118,6 +108,8 @@ The existing `isotope-dashboard` is kept as-is (research demo). All production c
 ### 4.1 Scaled-Down vs ARCHITECTURE.md
 
 The ARCHITECTURE.md describes a full enterprise microservices system with Kafka, Flink, Keycloak, Kong, Kubernetes, TimescaleDB, and MinIO. For the BE major project, we implement the **same conceptual architecture** using simpler, equally production-correct technology choices that can be built, tested, and demonstrated within the project timeline.
+
+> **Current milestone status:** M1 ✅ Complete | M2 ✅ Complete | M3 ⏳ In Progress | M4 🔲 Planned | M5 🔲 Planned
 
 | Architecture Component | ARCHITECTURE.md (Enterprise) | IsotopeFlow BE Project (Pragmatic) |
 |---|---|---|
