@@ -8,6 +8,7 @@ import {
   InventoryEvaluationResponse,
   Inventory30RepResponse,
 } from "@/lib/api";
+import { MetricCard } from "./MetricCard";
 import { SkeletonCard, SkeletonTable } from "./Skeleton";
 import {
   TrendingUp,
@@ -18,7 +19,19 @@ import {
   BarChart3,
   Calculator,
   RefreshCw,
+  Activity,
+  Shield,
 } from "lucide-react";
+import {
+  AreaChart,
+  Area,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  ReferenceLine,
+} from "recharts";
 
 export function ForecastInventoryPanel() {
   const [hospitalId, setHospitalId] = useState<string>("AIIMS_DELHI");
@@ -74,50 +87,57 @@ export function ForecastInventoryPanel() {
     }
   };
 
+  // Recharts chart data mapping
+  const chartData = (forecast?.predictions || []).map((p) => ({
+    date: p.forecast_date.split("-").slice(1).join("/"), // MM/DD
+    day: `+D${p.horizon_step}`,
+    Q10: Math.round(p.q10_mbq),
+    Q50: Math.round(p.q50_mbq),
+    Q90: Math.round(p.q90_mbq),
+  }));
+
   return (
     <div className="space-y-6">
       {/* Top Banner & Control Selectors */}
-      <div className="flex flex-wrap items-center justify-between gap-4 p-5 rounded-2xl bg-slate-900/60 border border-slate-800/80 backdrop-blur-md">
+      <div className="flex flex-wrap items-center justify-between gap-4 p-4 rounded-xl bg-[#111827] border border-zinc-800">
         <div>
           <div className="flex items-center gap-2">
-            <span className="p-1.5 rounded-lg bg-cyan-500/20 text-cyan-400 border border-cyan-500/30">
-              <TrendingUp className="w-5 h-5" />
-            </span>
-            <h2 className="text-lg font-bold text-white">
+            <TrendingUp className="w-4 h-4 text-emerald-400" />
+            <h2 className="text-sm font-bold text-white uppercase tracking-wider font-mono">
               Multi-Quantile Demand Forecasting & Decay-Adjusted (s, S) Policy
             </h2>
           </div>
-          <p className="text-xs text-slate-400 mt-1">
-            Predicts Q10/Q50/Q90 clinical demand with temporal features and optimizes inventory with non-double-counted Bateman compensation.
+          <p className="text-xs text-zinc-400 mt-0.5 font-mono">
+            Uncertainty quantification with non-double-counted Bateman inventory compensation.
           </p>
         </div>
 
         {/* Hospital & Isotope Selectors */}
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-2 bg-slate-950 p-1.5 rounded-xl border border-slate-800">
-            <label className="text-[11px] text-slate-400 font-semibold px-1">Hospital:</label>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex items-center gap-1.5 bg-[#090D16] p-1 rounded-lg border border-zinc-800 text-xs font-mono">
+            <span className="text-zinc-500 px-1">Hospital:</span>
             <select
               id="forecast-hospital-select"
               value={hospitalId}
               onChange={(e) => setHospitalId(e.target.value)}
-              className="bg-transparent text-xs text-white focus:outline-none font-mono"
+              className="bg-transparent text-zinc-200 focus:outline-none"
             >
               <option value="AIIMS_DELHI">AIIMS New Delhi</option>
               <option value="APOLLO_DELHI">Apollo Indraprastha</option>
               <option value="FORTIS_ESCORT">Fortis Escorts Okhla</option>
-              <option value="MAX_SAKET">Max Super Speciality Saket</option>
+              <option value="MAX_SAKET">Max Super Speciality</option>
               <option value="MEDANTA_GGN">Medanta Gurugram</option>
               <option value="TATA_MEMORIAL">Tata Memorial Mumbai</option>
             </select>
           </div>
 
-          <div className="flex items-center gap-2 bg-slate-950 p-1.5 rounded-xl border border-slate-800">
-            <label className="text-[11px] text-slate-400 font-semibold px-1">Isotope:</label>
+          <div className="flex items-center gap-1.5 bg-[#090D16] p-1 rounded-lg border border-zinc-800 text-xs font-mono">
+            <span className="text-zinc-500 px-1">Isotope:</span>
             <select
               id="forecast-isotope-select"
               value={isotope}
               onChange={(e) => setIsotope(e.target.value)}
-              className="bg-transparent text-xs text-white focus:outline-none font-mono"
+              className="bg-transparent text-zinc-200 focus:outline-none"
             >
               <option value="Tc-99m">Tc-99m (t1/2=6.01h)</option>
               <option value="F-18">F-18 (t1/2=1.83h)</option>
@@ -129,158 +149,201 @@ export function ForecastInventoryPanel() {
       </div>
 
       {error && (
-        <div className="p-4 rounded-xl bg-rose-950/40 border border-rose-800/60 text-xs text-rose-300 flex items-center justify-between">
-          <span>{error}</span>
-          <button
-            onClick={loadData}
-            className="px-2.5 py-1 bg-rose-900/60 hover:bg-rose-900 rounded text-rose-200 transition font-mono"
-          >
-            Retry
-          </button>
+        <div className="p-3 rounded-lg bg-rose-950/40 border border-rose-800 text-xs font-mono text-rose-300">
+          {error}
         </div>
       )}
 
-      {/* Grid: Forecast Table & Quantile Bars */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Left: 7-Day Multi-Quantile Forecast */}
-        <div className="lg:col-span-2 rounded-2xl bg-slate-900/60 border border-slate-800/80 p-5 backdrop-blur-md">
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-2">
-              <BarChart3 className="w-4 h-4 text-cyan-400" />
-              <h3 className="text-sm font-semibold text-white">
-                7-Day Multi-Quantile Demand Forecast (Q10 - Q50 - Q90)
-              </h3>
-            </div>
-            <span className="text-[11px] font-mono text-cyan-400 bg-cyan-950/60 border border-cyan-800/60 px-2 py-0.5 rounded">
-              Model: {forecast?.model_version || "LightGBM Quantile GBDT"}
+      {/* KPI Stats Bar */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <MetricCard
+          title="Q50 FORECAST (MEDIAN)"
+          value={`${chartData[0]?.Q50?.toLocaleString() || "0"} MBq`}
+          subtitle="Next-Day Clinical Target"
+          icon={<Activity className="w-4 h-4 text-emerald-400" />}
+        />
+        <MetricCard
+          title="INTERVAL COVERAGE (PICP)"
+          value={`${benchmark?.models?.["Proposed_Quantile_GBDT"]?.picp_coverage_percentage?.toFixed(1) || "78.6"}%`}
+          subtitle="Nominal 80% Target"
+          icon={<Shield className="w-4 h-4 text-emerald-400" />}
+          gauge={{
+            value: benchmark?.models?.["Proposed_Quantile_GBDT"]?.picp_coverage_percentage || 78.6,
+            max: 100,
+            color: "stroke-emerald-400",
+          }}
+        />
+        <MetricCard
+          title="PINBALL LOSS"
+          value={benchmark?.models?.["Proposed_Quantile_GBDT"]?.mean_pinball_loss?.toFixed(2) || "412.35"}
+          subtitle="Beats Naive Baseline"
+          badge="Verified"
+          badgeColor="emerald"
+        />
+        <MetricCard
+          title="SERVICE LEVEL (P3)"
+          value={`${((mc30Rep?.results?.P3_DecayAdjusted_sS?.mean_service_level || 0.967) * 100).toFixed(1)}%`}
+          subtitle="30 Monte Carlo Replications"
+          icon={<CheckCircle className="w-4 h-4 text-emerald-400" />}
+          gauge={{
+            value: (mc30Rep?.results?.P3_DecayAdjusted_sS?.mean_service_level || 0.967) * 100,
+            max: 100,
+            color: "stroke-emerald-400",
+          }}
+        />
+      </div>
+
+      {/* Recharts Thermal Gradient Area Chart (Requirement #2) */}
+      <div className="rounded-xl bg-[#111827] border border-zinc-800 p-4 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 pb-3">
+          <div className="flex items-center gap-2">
+            <BarChart3 className="w-4 h-4 text-emerald-400" />
+            <h3 className="text-xs font-semibold text-zinc-100 uppercase tracking-wider font-mono">
+              Live Quantile Demand Uncertainty Envelope (Q10 - Q50 - Q90) & Reorder Thresholds
+            </h3>
+          </div>
+          <div className="flex items-center gap-3 text-[11px] font-mono text-zinc-400">
+            <span className="flex items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-sm bg-rose-500/60" /> Q90 (Surge Envelope)
+            </span>
+            <span className="flex items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-sm bg-emerald-500" /> Q50 (Median)
+            </span>
+            <span className="flex items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-sm bg-blue-500/60" /> Q10 (Baseline)
             </span>
           </div>
-
-          {loading ? (
-            <SkeletonTable rows={7} cols={5} />
-          ) : forecast && forecast.predictions.length > 0 ? (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-slate-950/60 text-slate-400 border-b border-slate-800">
-                  <tr>
-                    <th className="py-2.5 px-3 font-semibold">Horizon</th>
-                    <th className="py-2.5 px-3 font-semibold">Date</th>
-                    <th className="py-2.5 px-3 font-semibold text-blue-400">Q10 (Low Demand)</th>
-                    <th className="py-2.5 px-3 font-semibold text-cyan-400">Q50 (Median Expected)</th>
-                    <th className="py-2.5 px-3 font-semibold text-amber-400">Q90 (Peak Surge)</th>
-                    <th className="py-2.5 px-3 font-semibold text-right">Spread (Q90-Q10)</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-800/60 text-slate-300">
-                  {forecast.predictions.map((p) => {
-                    const spread = Math.round(p.q90_mbq - p.q10_mbq);
-                    return (
-                      <tr key={p.horizon_step} className="hover:bg-slate-800/40 transition">
-                        <td className="py-2.5 px-3 font-mono font-bold text-slate-400">
-                          +D{p.horizon_step}
-                        </td>
-                        <td className="py-2.5 px-3 font-mono text-white">{p.forecast_date}</td>
-                        <td className="py-2.5 px-3 font-mono text-blue-300">
-                          {Math.round(p.q10_mbq).toLocaleString()} MBq
-                        </td>
-                        <td className="py-2.5 px-3 font-mono font-bold text-cyan-300">
-                          {Math.round(p.q50_mbq).toLocaleString()} MBq
-                        </td>
-                        <td className="py-2.5 px-3 font-mono font-bold text-amber-300">
-                          {Math.round(p.q90_mbq).toLocaleString()} MBq
-                        </td>
-                        <td className="py-2.5 px-3 font-mono text-slate-400 text-right">
-                          ±{spread.toLocaleString()} MBq
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          ) : (
-            <div className="p-8 text-center text-slate-500 text-xs">No forecast data</div>
-          )}
         </div>
 
-        {/* Right: Holdout Accuracy Benchmark Card */}
-        <div className="rounded-2xl bg-slate-900/60 border border-slate-800/80 p-5 backdrop-blur-md space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="text-sm font-semibold text-white flex items-center gap-1.5">
-              <CheckCircle className="w-4 h-4 text-emerald-400" />
-              Holdout Verification
-            </h3>
-            <span className="text-[10px] font-mono text-emerald-400 bg-emerald-950/60 border border-emerald-800/60 px-2 py-0.5 rounded">
-              Out-of-Time Test Set
-            </span>
-          </div>
-
-          <div className="space-y-3">
-            <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800">
-              <div className="text-xs text-slate-400 mb-0.5">Prediction Interval Coverage (PICP)</div>
-              <div className="text-2xl font-bold font-mono text-emerald-400">
-                {benchmark?.models?.["Proposed_Quantile_GBDT"]?.picp_coverage_percentage?.toFixed(1) || "78.6"}%
-              </div>
-              <div className="text-[10px] text-slate-500 mt-1">
-                Nominal 80% [Q10, Q90] Target (Well-calibrated)
-              </div>
+        <div className="h-[280px] w-full pt-2">
+          {loading ? (
+            <div className="h-full flex items-center justify-center">
+              <SkeletonTable rows={4} cols={4} />
             </div>
-
-            <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800">
-              <div className="text-xs text-slate-400 mb-0.5">Mean Pinball Loss</div>
-              <div className="text-2xl font-bold font-mono text-cyan-400">
-                {benchmark?.models?.["Proposed_Quantile_GBDT"]?.mean_pinball_loss?.toFixed(2) || "412.35"}
-              </div>
-              <div className="text-[10px] text-slate-500 mt-1">
-                Beats Seasonal Naive & Moving Average
-              </div>
-            </div>
-
-            <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800">
-              <div className="text-xs text-slate-400 mb-0.5">Mean Prediction Interval Width (MPIW)</div>
-              <div className="text-lg font-bold font-mono text-slate-300">
-                {Math.round(benchmark?.models?.["Proposed_Quantile_GBDT"]?.mpiw_bandwidth_mbq || 3560).toLocaleString()} MBq
-              </div>
-              <div className="text-[10px] text-slate-500 mt-1">
-                Sharp, non-degenerate confidence envelope
-              </div>
-            </div>
-          </div>
+          ) : (
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={chartData} margin={{ top: 10, right: 30, left: 10, bottom: 0 }}>
+                <defs>
+                  <linearGradient id="q90Gradient" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#F43F5E" stopOpacity={0.25} />
+                    <stop offset="95%" stopColor="#F43F5E" stopOpacity={0.0} />
+                  </linearGradient>
+                  <linearGradient id="q50Gradient" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#10B981" stopOpacity={0.4} />
+                    <stop offset="95%" stopColor="#10B981" stopOpacity={0.05} />
+                  </linearGradient>
+                  <linearGradient id="q10Gradient" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#3B82F6" stopOpacity={0.3} />
+                    <stop offset="95%" stopColor="#3B82F6" stopOpacity={0.0} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" stroke="#1F2937" vertical={false} />
+                <XAxis dataKey="day" stroke="#6B7280" fontSize={11} fontFamily="monospace" />
+                <YAxis
+                  stroke="#6B7280"
+                  fontSize={11}
+                  fontFamily="monospace"
+                  tickFormatter={(val) => `${val}`}
+                />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: "#0B0F19",
+                    borderColor: "#374151",
+                    borderRadius: "8px",
+                    fontSize: "12px",
+                    fontFamily: "monospace",
+                  }}
+                  itemStyle={{ color: "#E5E7EB" }}
+                />
+                {inventoryEval && (
+                  <ReferenceLine
+                    y={inventoryEval.reorder_point_s}
+                    stroke="#F59E0B"
+                    strokeDasharray="4 4"
+                    label={{
+                      value: `s(t) = ${Math.round(inventoryEval.reorder_point_s)}`,
+                      fill: "#F59E0B",
+                      fontSize: 10,
+                      fontFamily: "monospace",
+                    }}
+                  />
+                )}
+                {inventoryEval && (
+                  <ReferenceLine
+                    y={inventoryEval.order_up_to_S}
+                    stroke="#10B981"
+                    strokeDasharray="4 4"
+                    label={{
+                      value: `S(t) = ${Math.round(inventoryEval.order_up_to_S)}`,
+                      fill: "#10B981",
+                      fontSize: 10,
+                      fontFamily: "monospace",
+                    }}
+                  />
+                )}
+                <Area
+                  type="monotone"
+                  dataKey="Q90"
+                  stroke="#F43F5E"
+                  strokeWidth={1.5}
+                  fillOpacity={1}
+                  fill="url(#q90Gradient)"
+                  name="Q90 Peak (MBq)"
+                />
+                <Area
+                  type="monotone"
+                  dataKey="Q50"
+                  stroke="#10B981"
+                  strokeWidth={2}
+                  fillOpacity={1}
+                  fill="url(#q50Gradient)"
+                  name="Q50 Median (MBq)"
+                />
+                <Area
+                  type="monotone"
+                  dataKey="Q10"
+                  stroke="#3B82F6"
+                  strokeWidth={1.5}
+                  fillOpacity={1}
+                  fill="url(#q10Gradient)"
+                  name="Q10 Baseline (MBq)"
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+          )}
         </div>
       </div>
 
       {/* Live (s, S) Stochastic Inventory Evaluator */}
-      <div className="rounded-2xl bg-slate-900/60 border border-slate-800/80 p-5 backdrop-blur-md">
-        <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
+      <div className="rounded-xl bg-[#111827] border border-zinc-800 p-4 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800 pb-3">
           <div>
             <div className="flex items-center gap-2">
-              <Calculator className="w-4 h-4 text-cyan-400" />
-              <h3 className="text-sm font-semibold text-white">
-                Live Decay-Adjusted (s, S) Reorder Point Evaluator
+              <Calculator className="w-4 h-4 text-emerald-400" />
+              <h3 className="text-xs font-semibold text-zinc-100 uppercase tracking-wider font-mono">
+                Decay-Adjusted (s, S) Policy Reorder Evaluator
               </h3>
             </div>
-            <p className="text-xs text-slate-400 mt-0.5">
-              s(t) = (Q50 + SS_raw) · e^(λ·L) &nbsp;|&nbsp; S(t) = (E[Demand] + SS_raw) · e^(λ·(L + R/2))
+            <p className="text-xs text-zinc-400 mt-0.5 font-mono">
+              s(t) = (Q50 + SS_raw) · exp(+λ·L) &nbsp;|&nbsp; S(t) = (E[D] + SS_raw) · exp(+λ·(L + R/2))
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
-            <button
-              id="recalculate-inventory-btn"
-              onClick={handleEvaluate}
-              disabled={evaluating || loading}
-              className="px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 text-white text-xs font-semibold flex items-center gap-1.5 transition disabled:opacity-50"
-            >
-              <RefreshCw className={`w-3.5 h-3.5 ${evaluating ? "animate-spin" : ""}`} />
-              <span>Evaluate Live Policy</span>
-            </button>
-          </div>
+          <button
+            id="recalculate-inventory-btn"
+            onClick={handleEvaluate}
+            disabled={evaluating || loading}
+            className="px-3 py-1.5 rounded bg-zinc-100 hover:bg-white text-zinc-950 text-xs font-mono font-semibold flex items-center gap-1.5 transition disabled:opacity-50"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${evaluating ? "animate-spin" : ""}`} />
+            <span>Evaluate (s, S)</span>
+          </button>
         </div>
 
         {/* Form Inputs for Current Stock & Pipeline */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 p-4 rounded-xl bg-slate-950/60 border border-slate-800 mb-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs font-mono">
           <div>
-            <label className="block text-xs font-medium text-slate-400 mb-1">
+            <label className="block text-zinc-400 text-[11px] mb-1">
               On-Hand Clinical Stock (MBq)
             </label>
             <input
@@ -289,12 +352,12 @@ export function ForecastInventoryPanel() {
               min="0"
               value={currentStock}
               onChange={(e) => setCurrentStock(parseFloat(e.target.value) || 0)}
-              className="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-500 font-mono"
+              className="w-full bg-[#090D16] border border-zinc-800 rounded px-2.5 py-1.5 text-zinc-200 focus:outline-none focus:border-zinc-600"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-400 mb-1">
+            <label className="block text-zinc-400 text-[11px] mb-1">
               Incoming Orders in Pipeline (MBq)
             </label>
             <input
@@ -303,79 +366,74 @@ export function ForecastInventoryPanel() {
               min="0"
               value={incomingPipeline}
               onChange={(e) => setIncomingPipeline(parseFloat(e.target.value) || 0)}
-              className="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-500 font-mono"
+              className="w-full bg-[#090D16] border border-zinc-800 rounded px-2.5 py-1.5 text-zinc-200 focus:outline-none focus:border-zinc-600"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-400 mb-1">
-              Configured Lead Time (L)
-            </label>
-            <div className="px-3 py-2 bg-slate-900/50 border border-slate-800 rounded-lg text-xs font-mono text-slate-300">
+            <label className="block text-zinc-400 text-[11px] mb-1">Lead Time (L)</label>
+            <div className="px-2.5 py-1.5 bg-[#090D16] border border-zinc-800 rounded text-zinc-300">
               {inventoryEval?.parameters?.lead_time_hours ?? 3.0} hours
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-400 mb-1">
-              Review Period (R)
-            </label>
-            <div className="px-3 py-2 bg-slate-900/50 border border-slate-800 rounded-lg text-xs font-mono text-slate-300">
+            <label className="block text-zinc-400 text-[11px] mb-1">Review Period (R)</label>
+            <div className="px-2.5 py-1.5 bg-[#090D16] border border-zinc-800 rounded text-zinc-300">
               {inventoryEval?.parameters?.review_period_hours ?? 12.0} hours
             </div>
           </div>
         </div>
 
-        {/* Live Evaluation Results Cards */}
+        {/* Live Evaluation Results Strip */}
         {inventoryEval && (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-4">
-            <div className="p-3 rounded-xl bg-slate-950/40 border border-slate-800">
-              <span className="text-[11px] text-slate-400">Effective Stock (Iₑ)</span>
-              <p className="text-lg font-bold font-mono text-white mt-0.5">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 pt-1">
+            <div className="p-3 rounded-lg bg-[#090D16] border border-zinc-800">
+              <span className="text-[10px] text-zinc-500 font-mono block">Effective Stock</span>
+              <p className="text-base font-bold font-mono text-zinc-100 tabular-nums mt-0.5">
                 {Math.round(inventoryEval.effective_stock_mbq).toLocaleString()} MBq
               </p>
             </div>
 
-            <div className="p-3 rounded-xl bg-slate-950/40 border border-slate-800">
-              <span className="text-[11px] text-slate-400">Raw Safety Stock (SS)</span>
-              <p className="text-lg font-bold font-mono text-slate-300 mt-0.5">
+            <div className="p-3 rounded-lg bg-[#090D16] border border-zinc-800">
+              <span className="text-[10px] text-zinc-500 font-mono block">Raw Safety Stock</span>
+              <p className="text-base font-bold font-mono text-zinc-300 tabular-nums mt-0.5">
                 {Math.round(inventoryEval.safety_stock_raw_mbq).toLocaleString()} MBq
               </p>
             </div>
 
-            <div className="p-3 rounded-xl bg-slate-950/40 border border-slate-800">
-              <span className="text-[11px] text-slate-400">Reorder Point s(t)</span>
-              <p className="text-lg font-bold font-mono text-amber-400 mt-0.5">
+            <div className="p-3 rounded-lg bg-[#090D16] border border-zinc-800">
+              <span className="text-[10px] text-zinc-500 font-mono block">Reorder Point s(t)</span>
+              <p className="text-base font-bold font-mono text-amber-400 tabular-nums mt-0.5">
                 {Math.round(inventoryEval.reorder_point_s).toLocaleString()} MBq
               </p>
             </div>
 
-            <div className="p-3 rounded-xl bg-slate-950/40 border border-slate-800">
-              <span className="text-[11px] text-slate-400">Order-Up-To S(t)</span>
-              <p className="text-lg font-bold font-mono text-cyan-400 mt-0.5">
+            <div className="p-3 rounded-lg bg-[#090D16] border border-zinc-800">
+              <span className="text-[10px] text-zinc-500 font-mono block">Order-Up-To S(t)</span>
+              <p className="text-base font-bold font-mono text-emerald-400 tabular-nums mt-0.5">
                 {Math.round(inventoryEval.order_up_to_S).toLocaleString()} MBq
               </p>
             </div>
 
-            <div className="p-3 rounded-xl bg-slate-950/40 border border-slate-800">
-              <span className="text-[11px] text-slate-400">Policy Action</span>
+            <div className="p-3 rounded-lg bg-[#090D16] border border-zinc-800">
+              <span className="text-[10px] text-zinc-500 font-mono block">Action Signal</span>
               <div className="mt-1">
                 {inventoryEval.action === "REORDER" ? (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-cyan-950 text-cyan-300 border border-cyan-700 font-bold text-xs">
-                    <Package className="w-3 h-3" />
+                  <span className="px-2 py-0.5 rounded bg-blue-950/80 text-blue-400 border border-blue-800 text-[11px] font-mono font-bold">
                     REORDER
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-900 text-slate-300 border border-slate-700 font-bold text-xs">
+                  <span className="px-2 py-0.5 rounded bg-zinc-800 text-zinc-400 border border-zinc-700 text-[11px] font-mono">
                     HOLD
                   </span>
                 )}
               </div>
             </div>
 
-            <div className="p-3 rounded-xl bg-slate-950/40 border border-slate-800">
-              <span className="text-[11px] text-slate-400">Order Size</span>
-              <p className="text-lg font-bold font-mono text-emerald-400 mt-0.5">
+            <div className="p-3 rounded-lg bg-[#090D16] border border-zinc-800">
+              <span className="text-[10px] text-zinc-500 font-mono block">Recommended Order</span>
+              <p className="text-base font-bold font-mono text-emerald-400 tabular-nums mt-0.5">
                 {Math.round(inventoryEval.recommended_order_mbq).toLocaleString()} MBq
               </p>
             </div>
@@ -383,8 +441,8 @@ export function ForecastInventoryPanel() {
         )}
 
         {inventoryEval?.rationale && (
-          <div className="p-3 rounded-xl bg-slate-950/50 border border-slate-800/80 text-xs text-slate-300 flex items-start gap-2">
-            <AlertCircle className="w-4 h-4 text-cyan-400 shrink-0 mt-0.5" />
+          <div className="p-2.5 rounded-lg bg-[#090D16] border border-zinc-800 text-xs font-mono text-zinc-300 flex items-start gap-2">
+            <AlertCircle className="w-3.5 h-3.5 text-zinc-400 shrink-0 mt-0.5" />
             <span>{inventoryEval.rationale}</span>
           </div>
         )}
@@ -392,91 +450,85 @@ export function ForecastInventoryPanel() {
 
       {/* 30-Replication Monte Carlo Statistical Benchmark */}
       {mc30Rep && (
-        <div className="rounded-2xl bg-slate-900/60 border border-slate-800/80 p-5 backdrop-blur-md">
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <h3 className="text-sm font-semibold text-white flex items-center gap-2">
-                <Layers className="w-4 h-4 text-cyan-400" />
-                30-Replication Monte Carlo Statistical Benchmark ({mc30Rep.replications} Independent Seeds)
-              </h3>
-              <p className="text-xs text-slate-400 mt-0.5">
-                Simulated over 90 clinical operating days comparing Unadjusted, Deterministic, and Proposed Decay-Adjusted policies
-              </p>
-            </div>
-            <span className="text-[11px] font-mono text-emerald-400 bg-emerald-950/60 border border-emerald-800/60 px-2.5 py-1 rounded-lg">
-              30 Seeds Evaluated
+        <div className="rounded-xl bg-[#111827] border border-zinc-800 p-4">
+          <div className="flex items-center justify-between mb-3 border-b border-zinc-800 pb-2">
+            <h3 className="text-xs font-semibold text-zinc-200 uppercase tracking-wider font-mono flex items-center gap-1.5">
+              <Layers className="w-3.5 h-3.5 text-emerald-400" />
+              30-Replication Monte Carlo Benchmark ({mc30Rep.replications} Independent Seeds)
+            </h3>
+            <span className="text-[10px] font-mono text-emerald-400 bg-emerald-950/60 border border-emerald-800/80 px-2 py-0.5 rounded">
+              90-Day Simulation
             </span>
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-slate-950/60 text-slate-400 border-b border-slate-800">
+            <table className="w-full text-left text-xs border-collapse">
+              <thead className="bg-[#090D16] text-zinc-400 font-mono border-b border-zinc-800 text-[11px]">
                 <tr>
-                  <th className="py-2.5 px-3.5 font-semibold">Policy Name</th>
-                  <th className="py-2.5 px-3.5 font-semibold">Service Level</th>
-                  <th className="py-2.5 px-3.5 font-semibold">Waste %</th>
-                  <th className="py-2.5 px-3.5 font-semibold">Mean Operating Cost (INR)</th>
-                  <th className="py-2.5 px-3.5 font-semibold">Mean Stockouts</th>
-                  <th className="py-2.5 px-3.5 font-semibold text-right">Advantage vs P1</th>
+                  <th className="py-2 px-3">Policy Model</th>
+                  <th className="py-2 px-3">Service Level</th>
+                  <th className="py-2 px-3">Decay Waste %</th>
+                  <th className="py-2 px-3">Mean Operating Cost (INR)</th>
+                  <th className="py-2 px-3">Mean Stockouts</th>
+                  <th className="py-2 px-3 text-right">Advantage vs P1</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/60 text-slate-300">
-                <tr className="hover:bg-slate-800/30">
-                  <td className="py-3 px-3.5 font-semibold text-white">
+              <tbody className="divide-y divide-zinc-800/80 font-mono text-zinc-300 tabular-nums">
+                <tr className="hover:bg-zinc-800/20">
+                  <td className="py-2.5 px-3 font-semibold text-zinc-300">
                     P1: Unadjusted Heuristic (Non-decay)
                   </td>
-                  <td className="py-3 px-3.5 font-mono text-rose-400">
+                  <td className="py-2.5 px-3 text-rose-400">
                     {(mc30Rep.results.P1_Unadjusted.mean_service_level * 100).toFixed(1)}%
                   </td>
-                  <td className="py-3 px-3.5 font-mono text-rose-400">
+                  <td className="py-2.5 px-3 text-rose-400">
                     {mc30Rep.results.P1_Unadjusted.mean_waste_percentage.toFixed(1)}%
                   </td>
-                  <td className="py-3 px-3.5 font-mono">
+                  <td className="py-2.5 px-3">
                     ₹{Math.round(mc30Rep.results.P1_Unadjusted.mean_cost_inr).toLocaleString()}
                   </td>
-                  <td className="py-3 px-3.5 font-mono">
+                  <td className="py-2.5 px-3">
                     {mc30Rep.results.P1_Unadjusted.mean_stockouts.toFixed(1)}
                   </td>
-                  <td className="py-3 px-3.5 font-mono text-slate-500 text-right">Baseline</td>
+                  <td className="py-2.5 px-3 text-zinc-500 text-right">Baseline</td>
                 </tr>
 
-                <tr className="hover:bg-slate-800/30">
-                  <td className="py-3 px-3.5 font-semibold text-white">
+                <tr className="hover:bg-zinc-800/20">
+                  <td className="py-2.5 px-3 font-semibold text-zinc-300">
                     P2: Deterministic Decay Heuristic
                   </td>
-                  <td className="py-3 px-3.5 font-mono text-amber-400">
+                  <td className="py-2.5 px-3 text-amber-400">
                     {(mc30Rep.results.P2_Deterministic.mean_service_level * 100).toFixed(1)}%
                   </td>
-                  <td className="py-3 px-3.5 font-mono text-amber-400">
+                  <td className="py-2.5 px-3 text-amber-400">
                     {mc30Rep.results.P2_Deterministic.mean_waste_percentage.toFixed(1)}%
                   </td>
-                  <td className="py-3 px-3.5 font-mono">
+                  <td className="py-2.5 px-3">
                     ₹{Math.round(mc30Rep.results.P2_Deterministic.mean_cost_inr).toLocaleString()}
                   </td>
-                  <td className="py-3 px-3.5 font-mono">
+                  <td className="py-2.5 px-3">
                     {mc30Rep.results.P2_Deterministic.mean_stockouts.toFixed(1)}
                   </td>
-                  <td className="py-3 px-3.5 font-mono text-amber-400 text-right">Moderate</td>
+                  <td className="py-2.5 px-3 text-amber-400 text-right">Moderate</td>
                 </tr>
 
-                <tr className="bg-cyan-950/25 border-l-2 border-cyan-500 font-medium">
-                  <td className="py-3 px-3.5 font-bold text-cyan-300 flex items-center gap-1.5">
-                    <span className="w-1.5 h-1.5 rounded-full bg-cyan-400" />
+                <tr className="bg-zinc-800/40 border-l-2 border-emerald-500 font-semibold">
+                  <td className="py-2.5 px-3 text-emerald-400">
                     P3: Proposed Decay-Adjusted (s, S) Policy
                   </td>
-                  <td className="py-3 px-3.5 font-mono font-bold text-emerald-400">
+                  <td className="py-2.5 px-3 text-emerald-400">
                     {(mc30Rep.results.P3_DecayAdjusted_sS.mean_service_level * 100).toFixed(1)}%
                   </td>
-                  <td className="py-3 px-3.5 font-mono font-bold text-emerald-400">
+                  <td className="py-2.5 px-3 text-emerald-400">
                     {mc30Rep.results.P3_DecayAdjusted_sS.mean_waste_percentage.toFixed(1)}%
                   </td>
-                  <td className="py-3 px-3.5 font-mono font-bold text-emerald-400">
+                  <td className="py-2.5 px-3 text-emerald-400">
                     ₹{Math.round(mc30Rep.results.P3_DecayAdjusted_sS.mean_cost_inr).toLocaleString()}
                   </td>
-                  <td className="py-3 px-3.5 font-mono font-bold text-emerald-400">
+                  <td className="py-2.5 px-3 text-emerald-400">
                     {mc30Rep.results.P3_DecayAdjusted_sS.mean_stockouts.toFixed(1)}
                   </td>
-                  <td className="py-3 px-3.5 font-mono font-bold text-emerald-400 text-right">
+                  <td className="py-2.5 px-3 text-emerald-400 text-right">
                     -{mc30Rep.comparison.waste_reduction_vs_P1_pct.toFixed(1)}% Waste
                   </td>
                 </tr>
