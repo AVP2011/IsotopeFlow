@@ -109,7 +109,7 @@ A comprehensive 851-line architecture design document. Covers:
 
 The ARCHITECTURE.md describes a full enterprise microservices system with Kafka, Flink, Keycloak, Kong, Kubernetes, TimescaleDB, and MinIO. For the BE major project, we implement the **same conceptual architecture** using simpler, equally production-correct technology choices that can be built, tested, and demonstrated within the project timeline.
 
-> **Current milestone status:** M1 ✅ Complete | M2 ✅ Complete | M3 ✅ Complete | M4 ⏳ In Progress | M5 🔲 Planned
+> **Current milestone status:** M1 ✅ Complete | M2 ✅ Complete | M3 ✅ Complete | M4 ✅ Complete | M5 ⏳ In Progress
 
 | Architecture Component | ARCHITECTURE.md (Enterprise) | IsotopeFlow BE Project (Pragmatic) |
 |---|---|---|
