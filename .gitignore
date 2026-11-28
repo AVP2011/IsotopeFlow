@@ -20,6 +20,8 @@ __pycache__/
 .coverage
 htmlcov/
 .tox/
+*.db
+
 
 # Node & Frontend
 node_modules/
