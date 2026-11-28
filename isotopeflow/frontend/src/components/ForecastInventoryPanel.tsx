@@ -166,17 +166,17 @@ export function ForecastInventoryPanel() {
           title="Q50 FORECAST (MEDIAN)"
           value={`${chartData[0]?.Q50?.toLocaleString() || "0"} MBq`}
           subtitle="Next-Day Clinical Target"
-          icon={<Activity className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />}
+          icon={<Activity className="w-4 h-4 text-black dark:text-white" />}
         />
         <MetricCard
           title="INTERVAL COVERAGE (PICP)"
           value={`${benchmark?.models?.["Proposed_Quantile_GBDT"]?.picp_coverage_percentage?.toFixed(1) || "78.6"}%`}
           subtitle="Nominal 80% Envelope"
-          icon={<Shield className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />}
+          icon={<Shield className="w-4 h-4 text-black dark:text-white" />}
           gauge={{
             value: benchmark?.models?.["Proposed_Quantile_GBDT"]?.picp_coverage_percentage || 78.6,
             max: 100,
-            color: "stroke-emerald-500",
+            color: "stroke-black dark:stroke-white",
           }}
         />
         <MetricCard
@@ -184,39 +184,39 @@ export function ForecastInventoryPanel() {
           value={benchmark?.models?.["Proposed_Quantile_GBDT"]?.mean_pinball_loss?.toFixed(2) || "412.35"}
           subtitle="Beats Naive Baselines"
           badge="Verified"
-          badgeColor="emerald"
+          badgeColor="zinc"
         />
         <MetricCard
           title="SERVICE LEVEL (P3)"
           value={`${((mc30Rep?.results?.P3_DecayAdjusted_sS?.mean_service_level || 0.967) * 100).toFixed(1)}%`}
           subtitle="30 Monte Carlo Replications"
-          icon={<CheckCircle className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />}
+          icon={<CheckCircle className="w-4 h-4 text-black dark:text-white" />}
           gauge={{
             value: (mc30Rep?.results?.P3_DecayAdjusted_sS?.mean_service_level || 0.967) * 100,
             max: 100,
-            color: "stroke-emerald-500",
+            color: "stroke-black dark:stroke-white",
           }}
         />
       </div>
 
       {/* Recharts Thermal Gradient Area Chart */}
-      <div className="rounded-xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-zinc-800 p-5 space-y-4 shadow-xs">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-zinc-800 pb-3">
+      <div className="rounded-2xl bg-white dark:bg-[#09090B] border border-zinc-200 dark:border-zinc-800 p-5 space-y-4 shadow-xs transition-colors">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-100 dark:border-zinc-800 pb-3">
           <div className="flex items-center gap-2">
-            <BarChart3 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-            <h3 className="text-xs font-bold text-slate-900 dark:text-zinc-100 uppercase tracking-wider font-sans">
+            <BarChart3 className="w-4 h-4 text-zinc-500" />
+            <h3 className="text-xs font-bold text-black dark:text-white uppercase tracking-wider font-sans">
               Live Quantile Demand Uncertainty Envelope (Q10 - Q50 - Q90) & Reorder Thresholds
             </h3>
           </div>
-          <div className="flex items-center gap-3 text-xs font-mono text-slate-600 dark:text-zinc-400">
+          <div className="flex items-center gap-3 text-xs font-mono text-zinc-600 dark:text-zinc-400">
             <span className="flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-sm bg-rose-500" /> Q90 (Surge Peak)
+              <span className="w-2.5 h-2.5 rounded-sm bg-zinc-400" /> Q90 (Surge Peak)
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-sm bg-emerald-500" /> Q50 (Median Expected)
+              <span className="w-2.5 h-2.5 rounded-sm bg-black dark:bg-white" /> Q50 (Median Expected)
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-sm bg-blue-500" /> Q10 (Baseline Low)
+              <span className="w-2.5 h-2.5 rounded-sm bg-zinc-700" /> Q10 (Baseline Low)
             </span>
           </div>
         </div>
@@ -231,45 +231,45 @@ export function ForecastInventoryPanel() {
               <AreaChart data={chartData} margin={{ top: 10, right: 30, left: 10, bottom: 0 }}>
                 <defs>
                   <linearGradient id="q90Gradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#F43F5E" stopOpacity={0.25} />
-                    <stop offset="95%" stopColor="#F43F5E" stopOpacity={0.0} />
+                    <stop offset="5%" stopColor="#A1A1AA" stopOpacity={0.25} />
+                    <stop offset="95%" stopColor="#A1A1AA" stopOpacity={0.0} />
                   </linearGradient>
                   <linearGradient id="q50Gradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#10B981" stopOpacity={0.4} />
-                    <stop offset="95%" stopColor="#10B981" stopOpacity={0.05} />
+                    <stop offset="5%" stopColor={isDark ? "#FFFFFF" : "#000000"} stopOpacity={0.3} />
+                    <stop offset="95%" stopColor={isDark ? "#FFFFFF" : "#000000"} stopOpacity={0.03} />
                   </linearGradient>
                   <linearGradient id="q10Gradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#3B82F6" stopOpacity={0.3} />
-                    <stop offset="95%" stopColor="#3B82F6" stopOpacity={0.0} />
+                    <stop offset="5%" stopColor="#52525B" stopOpacity={0.2} />
+                    <stop offset="95%" stopColor="#52525B" stopOpacity={0.0} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke={isDark ? "#1F2937" : "#E2E8F0"} vertical={false} />
-                <XAxis dataKey="day" stroke={isDark ? "#6B7280" : "#94A3B8"} fontSize={11} fontFamily="monospace" />
+                <CartesianGrid strokeDasharray="3 3" stroke={isDark ? "#27272A" : "#E4E4E7"} vertical={false} />
+                <XAxis dataKey="day" stroke={isDark ? "#71717A" : "#A1A1AA"} fontSize={11} fontFamily="monospace" />
                 <YAxis
-                  stroke={isDark ? "#6B7280" : "#94A3B8"}
+                  stroke={isDark ? "#71717A" : "#A1A1AA"}
                   fontSize={11}
                   fontFamily="monospace"
                   tickFormatter={(val) => `${val}`}
                 />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: isDark ? "#0B0F19" : "#FFFFFF",
-                    borderColor: isDark ? "#374151" : "#E2E8F0",
-                    borderRadius: "8px",
+                    backgroundColor: isDark ? "#09090B" : "#FFFFFF",
+                    borderColor: isDark ? "#27272A" : "#E4E4E7",
+                    borderRadius: "10px",
                     fontSize: "12px",
                     fontFamily: "monospace",
-                    color: isDark ? "#F3F4F6" : "#0F172A",
-                    boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
+                    color: isDark ? "#FAFAFA" : "#09090B",
+                    boxShadow: "0 8px 24px rgba(0,0,0,0.15)",
                   }}
                 />
                 {inventoryEval && (
                   <ReferenceLine
                     y={inventoryEval.reorder_point_s}
-                    stroke="#F59E0B"
+                    stroke={isDark ? "#A1A1AA" : "#71717A"}
                     strokeDasharray="4 4"
                     label={{
                       value: `s(t) = ${Math.round(inventoryEval.reorder_point_s)}`,
-                      fill: "#F59E0B",
+                      fill: isDark ? "#A1A1AA" : "#71717A",
                       fontSize: 10,
                       fontFamily: "monospace",
                     }}
@@ -278,11 +278,11 @@ export function ForecastInventoryPanel() {
                 {inventoryEval && (
                   <ReferenceLine
                     y={inventoryEval.order_up_to_S}
-                    stroke="#10B981"
+                    stroke={isDark ? "#FFFFFF" : "#000000"}
                     strokeDasharray="4 4"
                     label={{
                       value: `S(t) = ${Math.round(inventoryEval.order_up_to_S)}`,
-                      fill: "#10B981",
+                      fill: isDark ? "#FFFFFF" : "#000000",
                       fontSize: 10,
                       fontFamily: "monospace",
                     }}
@@ -291,7 +291,7 @@ export function ForecastInventoryPanel() {
                 <Area
                   type="monotone"
                   dataKey="Q90"
-                  stroke="#F43F5E"
+                  stroke="#A1A1AA"
                   strokeWidth={1.5}
                   fillOpacity={1}
                   fill="url(#q90Gradient)"
@@ -300,7 +300,7 @@ export function ForecastInventoryPanel() {
                 <Area
                   type="monotone"
                   dataKey="Q50"
-                  stroke="#10B981"
+                  stroke={isDark ? "#FFFFFF" : "#000000"}
                   strokeWidth={2}
                   fillOpacity={1}
                   fill="url(#q50Gradient)"
@@ -309,7 +309,7 @@ export function ForecastInventoryPanel() {
                 <Area
                   type="monotone"
                   dataKey="Q10"
-                  stroke="#3B82F6"
+                  stroke="#52525B"
                   strokeWidth={1.5}
                   fillOpacity={1}
                   fill="url(#q10Gradient)"
@@ -322,16 +322,16 @@ export function ForecastInventoryPanel() {
       </div>
 
       {/* Live (s, S) Stochastic Inventory Evaluator */}
-      <div className="rounded-xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-zinc-800 p-5 space-y-4 shadow-xs">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-zinc-800 pb-3">
+      <div className="rounded-2xl bg-white dark:bg-[#09090B] border border-zinc-200 dark:border-zinc-800 p-5 space-y-4 shadow-xs transition-colors">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-100 dark:border-zinc-800 pb-3">
           <div>
             <div className="flex items-center gap-2">
-              <Calculator className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-              <h3 className="text-xs font-bold text-slate-900 dark:text-zinc-100 uppercase tracking-wider font-sans">
+              <Calculator className="w-4 h-4 text-zinc-400" />
+              <h3 className="text-xs font-bold text-black dark:text-white uppercase tracking-wider font-sans">
                 Decay-Adjusted (s, S) Policy Reorder Evaluator
               </h3>
             </div>
-            <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
+            <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
               s(t) = (Q50 + SS_raw) · exp(+λ·L) &nbsp;|&nbsp; S(t) = (E[D] + SS_raw) · exp(+λ·(L + R/2))
             </p>
           </div>
@@ -340,7 +340,7 @@ export function ForecastInventoryPanel() {
             id="recalculate-inventory-btn"
             onClick={handleEvaluate}
             disabled={evaluating || loading}
-            className="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-950 text-xs font-semibold flex items-center gap-2 transition disabled:opacity-50 shadow-xs"
+            className="px-4 py-2 rounded-xl bg-black hover:bg-zinc-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-black text-xs font-semibold flex items-center gap-2 transition disabled:opacity-50 shadow-xs"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${evaluating ? "animate-spin" : ""}`} />
             <span>Evaluate Policy</span>
@@ -350,7 +350,7 @@ export function ForecastInventoryPanel() {
         {/* Form Inputs for Current Stock & Pipeline */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs font-sans">
           <div>
-            <label className="block text-slate-600 dark:text-zinc-400 font-medium mb-1.5">
+            <label className="block text-zinc-600 dark:text-zinc-400 font-medium mb-1.5">
               On-Hand Clinical Stock (MBq)
             </label>
             <input
@@ -359,12 +359,12 @@ export function ForecastInventoryPanel() {
               min="0"
               value={currentStock}
               onChange={(e) => setCurrentStock(parseFloat(e.target.value) || 0)}
-              className="w-full bg-slate-50 dark:bg-[#090D16] border border-slate-200 dark:border-zinc-800 rounded-lg px-3 py-2 text-slate-900 dark:text-zinc-200 focus:outline-none focus:border-blue-500 font-mono"
+              className="w-full bg-zinc-50 dark:bg-black border border-zinc-200 dark:border-zinc-800 rounded-xl px-3 py-2 text-black dark:text-white focus:outline-none focus:border-zinc-500 font-mono"
             />
           </div>
 
           <div>
-            <label className="block text-slate-600 dark:text-zinc-400 font-medium mb-1.5">
+            <label className="block text-zinc-600 dark:text-zinc-400 font-medium mb-1.5">
               Incoming Orders in Pipeline (MBq)
             </label>
             <input
@@ -373,20 +373,20 @@ export function ForecastInventoryPanel() {
               min="0"
               value={incomingPipeline}
               onChange={(e) => setIncomingPipeline(parseFloat(e.target.value) || 0)}
-              className="w-full bg-slate-50 dark:bg-[#090D16] border border-slate-200 dark:border-zinc-800 rounded-lg px-3 py-2 text-slate-900 dark:text-zinc-200 focus:outline-none focus:border-blue-500 font-mono"
+              className="w-full bg-zinc-50 dark:bg-black border border-zinc-200 dark:border-zinc-800 rounded-xl px-3 py-2 text-black dark:text-white focus:outline-none focus:border-zinc-500 font-mono"
             />
           </div>
 
           <div>
-            <label className="block text-slate-600 dark:text-zinc-400 font-medium mb-1.5">Lead Time (L)</label>
-            <div className="px-3 py-2 bg-slate-50 dark:bg-[#090D16] border border-slate-200 dark:border-zinc-800 rounded-lg text-slate-800 dark:text-zinc-300 font-mono">
+            <label className="block text-zinc-600 dark:text-zinc-400 font-medium mb-1.5">Lead Time (L)</label>
+            <div className="px-3 py-2 bg-zinc-50 dark:bg-black border border-zinc-200 dark:border-zinc-800 rounded-xl text-black dark:text-white font-mono">
               {inventoryEval?.parameters?.lead_time_hours ?? 3.0} hours
             </div>
           </div>
 
           <div>
-            <label className="block text-slate-600 dark:text-zinc-400 font-medium mb-1.5">Review Period (R)</label>
-            <div className="px-3 py-2 bg-slate-50 dark:bg-[#090D16] border border-slate-200 dark:border-zinc-800 rounded-lg text-slate-800 dark:text-zinc-300 font-mono">
+            <label className="block text-zinc-600 dark:text-zinc-400 font-medium mb-1.5">Review Period (R)</label>
+            <div className="px-3 py-2 bg-zinc-50 dark:bg-black border border-zinc-200 dark:border-zinc-800 rounded-xl text-black dark:text-white font-mono">
               {inventoryEval?.parameters?.review_period_hours ?? 12.0} hours
             </div>
           </div>
@@ -395,52 +395,52 @@ export function ForecastInventoryPanel() {
         {/* Live Evaluation Results Strip */}
         {inventoryEval && (
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 pt-2">
-            <div className="p-3.5 rounded-lg bg-slate-50 dark:bg-[#090D16] border border-slate-200 dark:border-zinc-800">
-              <span className="text-[11px] text-slate-500 dark:text-zinc-500 block">Effective Stock</span>
-              <p className="text-base font-bold font-mono text-slate-900 dark:text-zinc-100 tabular-nums mt-0.5">
+            <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-black border border-zinc-200 dark:border-zinc-800">
+              <span className="text-[11px] text-zinc-500 block">Effective Stock</span>
+              <p className="text-base font-bold font-mono text-black dark:text-white tabular-nums mt-0.5">
                 {Math.round(inventoryEval.effective_stock_mbq).toLocaleString()} MBq
               </p>
             </div>
 
-            <div className="p-3.5 rounded-lg bg-slate-50 dark:bg-[#090D16] border border-slate-200 dark:border-zinc-800">
-              <span className="text-[11px] text-slate-500 dark:text-zinc-500 block">Raw Safety Stock</span>
-              <p className="text-base font-bold font-mono text-slate-700 dark:text-zinc-300 tabular-nums mt-0.5">
+            <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-black border border-zinc-200 dark:border-zinc-800">
+              <span className="text-[11px] text-zinc-500 block">Raw Safety Stock</span>
+              <p className="text-base font-bold font-mono text-zinc-800 dark:text-zinc-200 tabular-nums mt-0.5">
                 {Math.round(inventoryEval.safety_stock_raw_mbq).toLocaleString()} MBq
               </p>
             </div>
 
-            <div className="p-3.5 rounded-lg bg-slate-50 dark:bg-[#090D16] border border-slate-200 dark:border-zinc-800">
-              <span className="text-[11px] text-slate-500 dark:text-zinc-500 block">Reorder Point s(t)</span>
-              <p className="text-base font-bold font-mono text-amber-600 dark:text-amber-400 tabular-nums mt-0.5">
+            <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-black border border-zinc-200 dark:border-zinc-800">
+              <span className="text-[11px] text-zinc-500 block">Reorder Point s(t)</span>
+              <p className="text-base font-bold font-mono text-black dark:text-white tabular-nums mt-0.5">
                 {Math.round(inventoryEval.reorder_point_s).toLocaleString()} MBq
               </p>
             </div>
 
-            <div className="p-3.5 rounded-lg bg-slate-50 dark:bg-[#090D16] border border-slate-200 dark:border-zinc-800">
-              <span className="text-[11px] text-slate-500 dark:text-zinc-500 block">Order-Up-To S(t)</span>
-              <p className="text-base font-bold font-mono text-emerald-600 dark:text-emerald-400 tabular-nums mt-0.5">
+            <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-black border border-zinc-200 dark:border-zinc-800">
+              <span className="text-[11px] text-zinc-500 block">Order-Up-To S(t)</span>
+              <p className="text-base font-bold font-mono text-black dark:text-white tabular-nums mt-0.5">
                 {Math.round(inventoryEval.order_up_to_S).toLocaleString()} MBq
               </p>
             </div>
 
-            <div className="p-3.5 rounded-lg bg-slate-50 dark:bg-[#090D16] border border-slate-200 dark:border-zinc-800">
-              <span className="text-[11px] text-slate-500 dark:text-zinc-500 block">Action Signal</span>
+            <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-black border border-zinc-200 dark:border-zinc-800">
+              <span className="text-[11px] text-zinc-500 block">Action Signal</span>
               <div className="mt-1">
                 {inventoryEval.action === "REORDER" ? (
-                  <span className="px-2.5 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/80 text-blue-700 dark:text-blue-400 border border-blue-200 dark:border-blue-800 text-[11px] font-bold">
+                  <span className="px-2.5 py-0.5 rounded-full bg-black text-white dark:bg-white dark:text-black border border-black dark:border-white text-[11px] font-bold">
                     REORDER
                   </span>
                 ) : (
-                  <span className="px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400 border border-slate-200 dark:border-zinc-700 text-[11px]">
+                  <span className="px-2.5 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 border border-zinc-200 dark:border-zinc-800 text-[11px]">
                     HOLD
                   </span>
                 )}
               </div>
             </div>
 
-            <div className="p-3.5 rounded-lg bg-slate-50 dark:bg-[#090D16] border border-slate-200 dark:border-zinc-800">
-              <span className="text-[11px] text-slate-500 dark:text-zinc-500 block">Recommended Order</span>
-              <p className="text-base font-bold font-mono text-emerald-600 dark:text-emerald-400 tabular-nums mt-0.5">
+            <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-black border border-zinc-200 dark:border-zinc-800">
+              <span className="text-[11px] text-zinc-500 block">Recommended Order</span>
+              <p className="text-base font-bold font-mono text-black dark:text-white tabular-nums mt-0.5">
                 {Math.round(inventoryEval.recommended_order_mbq).toLocaleString()} MBq
               </p>
             </div>
@@ -448,8 +448,8 @@ export function ForecastInventoryPanel() {
         )}
 
         {inventoryEval?.rationale && (
-          <div className="p-3 rounded-lg bg-slate-50 dark:bg-[#090D16] border border-slate-200 dark:border-zinc-800 text-xs text-slate-700 dark:text-zinc-300 flex items-start gap-2.5 font-sans">
-            <AlertCircle className="w-4 h-4 text-blue-500 shrink-0 mt-0.5" />
+          <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-black border border-zinc-200 dark:border-zinc-800 text-xs text-zinc-700 dark:text-zinc-300 flex items-start gap-2.5 font-sans">
+            <AlertCircle className="w-4 h-4 text-zinc-500 shrink-0 mt-0.5" />
             <span>{inventoryEval.rationale}</span>
           </div>
         )}
@@ -457,20 +457,20 @@ export function ForecastInventoryPanel() {
 
       {/* 30-Replication Monte Carlo Statistical Benchmark */}
       {mc30Rep && (
-        <div className="rounded-xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-zinc-800 p-5 shadow-xs">
-          <div className="flex items-center justify-between mb-4 border-b border-slate-200 dark:border-zinc-800 pb-3">
-            <h3 className="text-xs font-bold text-slate-900 dark:text-zinc-200 uppercase tracking-wider font-sans flex items-center gap-2">
-              <Layers className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+        <div className="rounded-2xl bg-white dark:bg-[#09090B] border border-zinc-200 dark:border-zinc-800 p-5 shadow-xs transition-colors">
+          <div className="flex items-center justify-between mb-4 border-b border-zinc-200 dark:border-zinc-800 pb-3">
+            <h3 className="text-xs font-bold text-black dark:text-white uppercase tracking-wider font-sans flex items-center gap-2">
+              <Layers className="w-4 h-4 text-zinc-400" />
               30-Replication Monte Carlo Benchmark ({mc30Rep.replications} Independent Seeds)
             </h3>
-            <span className="text-[11px] font-mono text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 px-3 py-0.5 rounded-full">
+            <span className="text-[11px] font-mono text-zinc-700 dark:text-zinc-300 bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 px-3 py-0.5 rounded-full">
               90-Day Simulation
             </span>
           </div>
 
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs border-collapse">
-              <thead className="bg-slate-50 dark:bg-[#090D16] text-slate-500 dark:text-zinc-400 font-mono border-b border-slate-200 dark:border-zinc-800 text-[11px]">
+              <thead className="bg-zinc-50 dark:bg-black text-zinc-500 font-mono border-b border-zinc-200 dark:border-zinc-800 text-[11px]">
                 <tr>
                   <th className="py-2.5 px-3.5">Policy Model</th>
                   <th className="py-2.5 px-3.5">Service Level</th>
@@ -480,15 +480,15 @@ export function ForecastInventoryPanel() {
                   <th className="py-2.5 px-3.5 text-right">Advantage vs P1</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-zinc-800/80 font-mono text-slate-700 dark:text-zinc-300 tabular-nums">
-                <tr className="hover:bg-slate-50 dark:hover:bg-zinc-800/20">
-                  <td className="py-3 px-3.5 font-semibold text-slate-900 dark:text-zinc-300 font-sans">
+              <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800/80 font-mono text-zinc-700 dark:text-zinc-300 tabular-nums">
+                <tr className="hover:bg-zinc-50 dark:hover:bg-zinc-800/20">
+                  <td className="py-3 px-3.5 font-semibold text-zinc-900 dark:text-zinc-200 font-sans">
                     P1: Unadjusted Heuristic (Non-decay)
                   </td>
-                  <td className="py-3 px-3.5 text-rose-600 dark:text-rose-400">
+                  <td className="py-3 px-3.5 text-zinc-600 dark:text-zinc-400">
                     {(mc30Rep.results.P1_Unadjusted.mean_service_level * 100).toFixed(1)}%
                   </td>
-                  <td className="py-3 px-3.5 text-rose-600 dark:text-rose-400">
+                  <td className="py-3 px-3.5 text-zinc-600 dark:text-zinc-400">
                     {mc30Rep.results.P1_Unadjusted.mean_waste_percentage.toFixed(1)}%
                   </td>
                   <td className="py-3 px-3.5">
@@ -497,17 +497,17 @@ export function ForecastInventoryPanel() {
                   <td className="py-3 px-3.5">
                     {mc30Rep.results.P1_Unadjusted.mean_stockouts.toFixed(1)}
                   </td>
-                  <td className="py-3 px-3.5 text-slate-400 dark:text-zinc-500 text-right">Baseline</td>
+                  <td className="py-3 px-3.5 text-zinc-500 text-right">Baseline</td>
                 </tr>
 
-                <tr className="hover:bg-slate-50 dark:hover:bg-zinc-800/20">
-                  <td className="py-3 px-3.5 font-semibold text-slate-900 dark:text-zinc-300 font-sans">
+                <tr className="hover:bg-zinc-50 dark:hover:bg-zinc-800/20">
+                  <td className="py-3 px-3.5 font-semibold text-zinc-900 dark:text-zinc-200 font-sans">
                     P2: Deterministic Decay Heuristic
                   </td>
-                  <td className="py-3 px-3.5 text-amber-600 dark:text-amber-400">
+                  <td className="py-3 px-3.5 text-zinc-700 dark:text-zinc-300">
                     {(mc30Rep.results.P2_Deterministic.mean_service_level * 100).toFixed(1)}%
                   </td>
-                  <td className="py-3 px-3.5 text-amber-600 dark:text-amber-400">
+                  <td className="py-3 px-3.5 text-zinc-700 dark:text-zinc-300">
                     {mc30Rep.results.P2_Deterministic.mean_waste_percentage.toFixed(1)}%
                   </td>
                   <td className="py-3 px-3.5">
@@ -516,26 +516,26 @@ export function ForecastInventoryPanel() {
                   <td className="py-3 px-3.5">
                     {mc30Rep.results.P2_Deterministic.mean_stockouts.toFixed(1)}
                   </td>
-                  <td className="py-3 px-3.5 text-amber-600 dark:text-amber-400 text-right">Moderate</td>
+                  <td className="py-3 px-3.5 text-zinc-500 text-right">Moderate</td>
                 </tr>
 
-                <tr className="bg-emerald-50/50 dark:bg-zinc-800/40 border-l-3 border-emerald-500 font-semibold">
-                  <td className="py-3 px-3.5 text-emerald-700 dark:text-emerald-400 font-sans font-bold">
+                <tr className="bg-zinc-100/80 dark:bg-zinc-900/80 border-l-3 border-black dark:border-white font-semibold">
+                  <td className="py-3 px-3.5 text-black dark:text-white font-sans font-bold">
                     P3: Proposed Decay-Adjusted (s, S) Policy
                   </td>
-                  <td className="py-3 px-3.5 text-emerald-700 dark:text-emerald-400">
+                  <td className="py-3 px-3.5 text-black dark:text-white font-bold">
                     {(mc30Rep.results.P3_DecayAdjusted_sS.mean_service_level * 100).toFixed(1)}%
                   </td>
-                  <td className="py-3 px-3.5 text-emerald-700 dark:text-emerald-400">
+                  <td className="py-3 px-3.5 text-black dark:text-white font-bold">
                     {mc30Rep.results.P3_DecayAdjusted_sS.mean_waste_percentage.toFixed(1)}%
                   </td>
-                  <td className="py-3 px-3.5 text-emerald-700 dark:text-emerald-400">
+                  <td className="py-3 px-3.5 text-black dark:text-white font-bold">
                     ₹{Math.round(mc30Rep.results.P3_DecayAdjusted_sS.mean_cost_inr).toLocaleString()}
                   </td>
-                  <td className="py-3 px-3.5 text-emerald-700 dark:text-emerald-400">
+                  <td className="py-3 px-3.5 text-black dark:text-white font-bold">
                     {mc30Rep.results.P3_DecayAdjusted_sS.mean_stockouts.toFixed(1)}
                   </td>
-                  <td className="py-3 px-3.5 text-emerald-700 dark:text-emerald-400 text-right">
+                  <td className="py-3 px-3.5 text-black dark:text-white font-bold text-right">
                     -{mc30Rep.comparison.waste_reduction_vs_P1_pct.toFixed(1)}% Waste
                   </td>
                 </tr>

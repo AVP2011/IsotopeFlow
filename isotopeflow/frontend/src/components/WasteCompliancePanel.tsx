@@ -123,21 +123,21 @@ export function WasteCompliancePanel() {
   return (
     <div className="space-y-6">
       {/* AERB Mandatory Gating Banner (Safety Boundary) */}
-      <div className="p-5 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-300 dark:border-amber-800/80 shadow-sm transition-colors">
+      <div className="p-5 rounded-2xl bg-zinc-50 dark:bg-black border-2 border-black dark:border-white shadow-sm transition-colors">
         <div className="flex items-start gap-3.5">
-          <div className="p-2.5 rounded-xl bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 border border-amber-300 dark:border-amber-800/80 shrink-0">
+          <div className="p-2.5 rounded-xl bg-black dark:bg-white text-white dark:text-black shrink-0">
             <Lock className="w-5 h-5" />
           </div>
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-2.5">
-              <span className="font-bold text-amber-950 dark:text-amber-200 text-sm sm:text-base uppercase tracking-wider">
+              <span className="font-bold text-black dark:text-white text-sm sm:text-base uppercase tracking-wider">
                 AERB Nuclear Safety Gate: Human Radiological Safety Officer (RSO) Review Required
               </span>
-              <span className="px-2.5 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950 border border-rose-300 dark:border-rose-800 text-rose-800 dark:text-rose-400 text-[10px] font-bold">
+              <span className="px-2.5 py-0.5 rounded-full bg-black text-white dark:bg-white dark:text-black text-[10px] font-bold">
                 AUTONOMOUS CLEARANCE PROHIBITED
               </span>
             </div>
-            <p className="text-xs sm:text-sm text-amber-900/80 dark:text-amber-300/80 leading-relaxed font-normal">
+            <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed font-normal">
               Atomic Energy Regulatory Board (AERB) Code SC/MED-2 & IAEA GSR Part 3 mandates:
               Software output is strictly advisory decision-support. All waste lot clearances, exemptions, or transfer actions require formal counter-signature by an authorized Level-III RSO.
             </p>
@@ -146,7 +146,7 @@ export function WasteCompliancePanel() {
       </div>
 
       {error && (
-        <div className="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-xs font-mono text-rose-700 dark:text-rose-300">
+        <div className="p-3.5 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs font-mono text-black dark:text-white">
           {error}
         </div>
       )}
@@ -157,53 +157,57 @@ export function WasteCompliancePanel() {
           title="ACTIVE LOT ID"
           value={lotId.length > 16 ? `${lotId.slice(0, 14)}...` : lotId}
           subtitle={`Isotope: ${isotope}`}
-          icon={<Radio className="w-4 h-4 text-slate-500 dark:text-zinc-400" />}
+          icon={<Radio className="w-4 h-4 text-black dark:text-white" />}
+          badge="In Vault"
+          badgeColor="zinc"
         />
         <MetricCard
           title="CLEARANCE TIME REMAINING"
           value={`${classification?.clearance_time_remaining_hours?.toFixed(1) || "54.0"} h`}
           subtitle={`${classification?.clearance_time_remaining_days?.toFixed(1) || "2.3"} Days in Storage`}
-          icon={<Clock className="w-4 h-4 text-amber-500 dark:text-amber-400" />}
+          icon={<Clock className="w-4 h-4 text-black dark:text-white" />}
           badge="AERB < 10 Bq/g"
-          badgeColor="amber"
+          badgeColor="zinc"
         />
         <MetricCard
           title="ESCALATION STATUS"
           value={isUrgent ? "URGENT" : "STANDARD"}
           subtitle={isUrgent ? "Mo-99 Contamination" : "Normal RSO Review"}
-          icon={<ShieldCheck className="w-4 h-4 text-emerald-500 dark:text-emerald-400" />}
+          icon={<ShieldCheck className="w-4 h-4 text-black dark:text-white" />}
           badge={classification?.escalation_level || "STANDARD_RSO_REVIEW"}
-          badgeColor={isUrgent ? "rose" : "emerald"}
+          badgeColor="zinc"
         />
         <MetricCard
           title="DISPOSAL STREAM"
           value={classification?.recommended_stream ? classification.recommended_stream.split(" ")[0] : "DIS"}
           subtitle={classification?.recommended_stream || "Decay-in-Storage"}
-          icon={<FileCheck className="w-4 h-4 text-slate-500 dark:text-zinc-400" />}
+          icon={<FileCheck className="w-4 h-4 text-black dark:text-white" />}
+          badge="Protocol"
+          badgeColor="zinc"
         />
       </div>
 
       {/* Waste Vault Clearance Thermal Matrix */}
-      <div className="rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-zinc-800 p-5 space-y-4 shadow-sm transition-colors">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-zinc-800/80 pb-3">
+      <div className="rounded-2xl bg-white dark:bg-[#09090B] border border-zinc-200 dark:border-zinc-800 p-5 space-y-4 shadow-sm transition-colors">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-100 dark:border-zinc-800/80 pb-3">
           <div className="flex items-center gap-2">
-            <Grid className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-            <h3 className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-zinc-100 uppercase tracking-wider">
-              Radiopharmacy Lead Bunker Vault Thermal Matrix (12-Bay Storage Map)
+            <Grid className="w-4 h-4 text-black dark:text-white" />
+            <h3 className="text-xs sm:text-sm font-semibold text-black dark:text-white uppercase tracking-wider">
+              Radiopharmacy Lead Bunker Vault Matrix (12-Bay Storage Map)
             </h3>
           </div>
-          <div className="flex flex-wrap items-center gap-3 text-xs text-slate-600 dark:text-zinc-400">
+          <div className="flex flex-wrap items-center gap-3 text-xs text-zinc-600 dark:text-zinc-400">
             <span className="flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-sm bg-emerald-500" /> Cleared (&lt;10 Bq/g)
+              <span className="w-2.5 h-2.5 rounded-sm bg-black dark:bg-white" /> Cleared (&lt;10 Bq/g)
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-sm bg-blue-500" /> Short (&lt;24h)
+              <span className="w-2.5 h-2.5 rounded-sm bg-zinc-700 dark:bg-zinc-300" /> Short (&lt;24h)
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-sm bg-amber-500" /> Moderate (24-120h)
+              <span className="w-2.5 h-2.5 rounded-sm bg-zinc-400 dark:bg-zinc-500" /> Moderate (24-120h)
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-sm bg-rose-500" /> Long-Term / Anomaly
+              <span className="w-2.5 h-2.5 rounded-sm border border-black dark:border-white bg-transparent" /> Long-Term / Anomaly
             </span>
           </div>
         </div>
@@ -213,10 +217,10 @@ export function WasteCompliancePanel() {
           {INITIAL_VAULT_BAYS.map((bay) => {
             const isSelected = lotId === bay.lotId;
             const statusBg = {
-              CLEARED: "border-emerald-300 dark:border-emerald-700/80 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-300",
-              SHORT: "border-blue-300 dark:border-blue-700/80 bg-blue-50 dark:bg-blue-950/40 text-blue-900 dark:text-blue-300",
-              MODERATE: "border-amber-300 dark:border-amber-700/80 bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-300",
-              LONG_HOLD: "border-rose-300 dark:border-rose-700/80 bg-rose-50 dark:bg-rose-950/40 text-rose-900 dark:text-rose-300",
+              CLEARED: "border-black dark:border-white bg-zinc-100 dark:bg-zinc-900 text-black dark:text-white font-bold",
+              SHORT: "border-zinc-300 dark:border-zinc-700 bg-white dark:bg-black text-zinc-900 dark:text-zinc-100",
+              MODERATE: "border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-[#121214] text-zinc-700 dark:text-zinc-300",
+              LONG_HOLD: "border-dashed border-zinc-400 dark:border-zinc-600 bg-zinc-100/60 dark:bg-zinc-900/60 text-zinc-900 dark:text-zinc-100",
             }[bay.status];
 
             return (
@@ -224,7 +228,7 @@ export function WasteCompliancePanel() {
                 key={bay.bayId}
                 onClick={() => selectVaultBay(bay)}
                 className={`p-3 rounded-xl border cursor-pointer transition flex flex-col justify-between font-mono tabular-nums ${statusBg} ${
-                  isSelected ? "ring-2 ring-slate-900 dark:ring-white shadow-md scale-[1.02]" : "hover:brightness-105 dark:hover:brightness-125"
+                  isSelected ? "ring-2 ring-black dark:ring-white shadow-md scale-[1.02]" : "hover:brightness-95 dark:hover:brightness-125"
                 }`}
               >
                 <div className="flex items-center justify-between text-[11px]">
@@ -232,12 +236,12 @@ export function WasteCompliancePanel() {
                   <span className="font-semibold">{bay.isotope}</span>
                 </div>
                 <div className="my-2">
-                  <div className="text-xs font-bold text-slate-900 dark:text-white truncate">{bay.lotId}</div>
-                  <div className="text-[10px] text-slate-500 dark:text-zinc-400 mt-0.5">
+                  <div className="text-xs font-bold truncate">{bay.lotId}</div>
+                  <div className="text-[10px] text-zinc-500 dark:text-zinc-400 mt-0.5">
                     {Math.round(bay.activityBq / 1000).toLocaleString()} kBq
                   </div>
                 </div>
-                <div className="text-[11px] font-semibold border-t border-slate-200/60 dark:border-zinc-800/80 pt-1.5">
+                <div className="text-[11px] font-semibold border-t border-zinc-200/80 dark:border-zinc-800/80 pt-1.5">
                   {bay.remainingHours === 0 ? "✓ CLEARED" : `${bay.remainingHours.toFixed(1)}h remaining`}
                 </div>
               </div>
@@ -249,31 +253,31 @@ export function WasteCompliancePanel() {
       {/* Main Classification Form & Dossier */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left Form: 5 Cols */}
-        <div className="lg:col-span-5 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-zinc-800 p-5 space-y-4 shadow-sm transition-colors">
-          <div className="flex items-center justify-between border-b border-slate-100 dark:border-zinc-800/80 pb-3">
-            <h3 className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-zinc-100 uppercase tracking-wider">
+        <div className="lg:col-span-5 rounded-2xl bg-white dark:bg-[#09090B] border border-zinc-200 dark:border-zinc-800 p-5 space-y-4 shadow-sm transition-colors">
+          <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800/80 pb-3">
+            <h3 className="text-xs sm:text-sm font-semibold text-black dark:text-white uppercase tracking-wider">
               Waste Assessment Input Parameters
             </h3>
           </div>
 
           <div className="space-y-3.5 pt-1">
             <div>
-              <label className="block text-slate-600 dark:text-zinc-400 text-xs font-medium mb-1">Lot / Container Reference</label>
+              <label className="block text-zinc-600 dark:text-zinc-400 text-xs font-medium mb-1">Lot / Container Reference</label>
               <input
                 type="text"
                 value={lotId}
                 onChange={(e) => setLotId(e.target.value)}
-                className="w-full bg-slate-50 dark:bg-[#090D16] border border-slate-300 dark:border-zinc-800 rounded-lg px-3 py-2 text-slate-900 dark:text-zinc-200 font-mono text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                className="w-full bg-zinc-50 dark:bg-black border border-zinc-200 dark:border-zinc-800 rounded-xl px-3 py-2 text-zinc-900 dark:text-zinc-100 font-mono text-xs focus:outline-none focus:border-black dark:focus:border-white transition-colors"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-slate-600 dark:text-zinc-400 text-xs font-medium mb-1">Radioisotope</label>
+                <label className="block text-zinc-600 dark:text-zinc-400 text-xs font-medium mb-1">Radioisotope</label>
                 <select
                   value={isotope}
                   onChange={(e) => setIsotope(e.target.value)}
-                  className="w-full bg-slate-50 dark:bg-[#090D16] border border-slate-300 dark:border-zinc-800 rounded-lg px-3 py-2 text-slate-900 dark:text-zinc-200 font-mono text-xs focus:outline-none"
+                  className="w-full bg-zinc-50 dark:bg-black border border-zinc-200 dark:border-zinc-800 rounded-xl px-3 py-2 text-zinc-900 dark:text-zinc-100 font-mono text-xs focus:outline-none focus:border-black dark:focus:border-white transition-colors"
                 >
                   <option value="Tc-99m">Tc-99m</option>
                   <option value="F-18">F-18</option>
@@ -285,20 +289,20 @@ export function WasteCompliancePanel() {
               </div>
 
               <div>
-                <label className="block text-slate-600 dark:text-zinc-400 text-xs font-medium mb-1">Mass (grams)</label>
+                <label className="block text-zinc-600 dark:text-zinc-400 text-xs font-medium mb-1">Mass (grams)</label>
                 <input
                   type="number"
                   step="50"
                   min="1"
                   value={massGrams}
                   onChange={(e) => setMassGrams(parseFloat(e.target.value) || 1)}
-                  className="w-full bg-slate-50 dark:bg-[#090D16] border border-slate-300 dark:border-zinc-800 rounded-lg px-3 py-2 text-slate-900 dark:text-zinc-200 font-mono text-xs focus:outline-none"
+                  className="w-full bg-zinc-50 dark:bg-black border border-zinc-200 dark:border-zinc-800 rounded-xl px-3 py-2 text-zinc-900 dark:text-zinc-100 font-mono text-xs focus:outline-none focus:border-black dark:focus:border-white transition-colors"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-slate-600 dark:text-zinc-400 text-xs font-medium mb-1">
+              <label className="block text-zinc-600 dark:text-zinc-400 text-xs font-medium mb-1">
                 Current Activity (Bq) [1 MBq = 1,000,000 Bq]
               </label>
               <input
@@ -307,12 +311,12 @@ export function WasteCompliancePanel() {
                 min="0"
                 value={activityBq}
                 onChange={(e) => setActivityBq(parseFloat(e.target.value) || 0)}
-                className="w-full bg-slate-50 dark:bg-[#090D16] border border-slate-300 dark:border-zinc-800 rounded-lg px-3 py-2 text-slate-900 dark:text-zinc-200 font-mono text-xs focus:outline-none"
+                className="w-full bg-zinc-50 dark:bg-black border border-zinc-200 dark:border-zinc-800 rounded-xl px-3 py-2 text-zinc-900 dark:text-zinc-100 font-mono text-xs focus:outline-none focus:border-black dark:focus:border-white transition-colors"
               />
             </div>
 
             <div>
-              <label className="block text-slate-600 dark:text-zinc-400 text-xs font-medium mb-1">
+              <label className="block text-zinc-600 dark:text-zinc-400 text-xs font-medium mb-1">
                 Mo-99 Breakthrough Ratio (AERB Limit: 0.00015 = 0.015%)
               </label>
               <input
@@ -322,10 +326,10 @@ export function WasteCompliancePanel() {
                 max="0.01"
                 value={breakthroughRatio}
                 onChange={(e) => setBreakthroughRatio(parseFloat(e.target.value) || 0)}
-                className={`w-full bg-slate-50 dark:bg-[#090D16] border rounded-lg px-3 py-2 font-mono text-xs focus:outline-none ${
+                className={`w-full bg-zinc-50 dark:bg-black border rounded-xl px-3 py-2 font-mono text-xs focus:outline-none transition-colors ${
                   breakthroughRatio > 0.00015
-                    ? "border-rose-500 text-rose-600 dark:text-rose-300 font-bold"
-                    : "border-slate-300 dark:border-zinc-800 text-slate-900 dark:text-zinc-200 focus:border-zinc-600"
+                    ? "border-2 border-black dark:border-white text-black dark:text-white font-bold"
+                    : "border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:border-black dark:focus:border-white"
                 }`}
               />
             </div>
@@ -334,11 +338,11 @@ export function WasteCompliancePanel() {
               id="classify-waste-btn"
               onClick={handleClassify}
               disabled={classifying || loading}
-              className="w-full bg-slate-900 dark:bg-zinc-100 hover:bg-slate-800 dark:hover:bg-white text-white dark:text-zinc-950 font-semibold py-2.5 px-4 rounded-lg flex items-center justify-center gap-2 transition shadow-sm disabled:opacity-50 text-xs sm:text-sm"
+              className="w-full bg-black hover:bg-zinc-800 text-white dark:bg-white dark:hover:bg-zinc-200 dark:text-black font-semibold py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 transition shadow-sm disabled:opacity-50 text-xs sm:text-sm"
             >
               {classifying ? (
                 <>
-                  <RefreshCw className="w-4 h-4 animate-spin text-white dark:text-zinc-800" />
+                  <RefreshCw className="w-4 h-4 animate-spin text-white dark:text-black" />
                   <span>Evaluating AERB Compliance...</span>
                 </>
               ) : (
@@ -356,35 +360,35 @@ export function WasteCompliancePanel() {
           {loading ? (
             <SkeletonCard />
           ) : classification ? (
-            <div className="rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-zinc-800 p-5 space-y-4 shadow-sm transition-colors text-xs">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-zinc-800/80 pb-3">
+            <div className="rounded-2xl bg-white dark:bg-[#09090B] border border-zinc-200 dark:border-zinc-800 p-5 space-y-4 shadow-sm transition-colors text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-100 dark:border-zinc-800/80 pb-3">
                 <div className="flex items-center gap-2">
-                  <FileCheck className="w-4 h-4 text-slate-500 dark:text-zinc-400" />
-                  <h3 className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-zinc-100 uppercase tracking-wider">
+                  <FileCheck className="w-4 h-4 text-black dark:text-white" />
+                  <h3 className="text-xs sm:text-sm font-semibold text-black dark:text-white uppercase tracking-wider">
                     AERB Compliance Dossier: <span className="font-mono">{classification.lot_id}</span>
                   </h3>
                 </div>
 
                 {isUrgent ? (
-                  <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-100 dark:bg-rose-950 border border-rose-300 dark:border-rose-600 text-rose-800 dark:text-rose-300 font-bold text-xs animate-pulse">
-                    <AlertOctagon className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
+                  <span className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-black text-white dark:bg-white dark:text-black border border-black dark:border-white font-bold text-xs tracking-wider">
+                    <AlertOctagon className="w-3.5 h-3.5" />
                     URGENT ANOMALY ESCALATION
                   </span>
                 ) : (
-                  <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/80 border border-emerald-300 dark:border-emerald-700 text-emerald-800 dark:text-emerald-300 text-xs font-semibold">
-                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                  <span className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 text-xs font-semibold">
+                    <ShieldCheck className="w-3.5 h-3.5" />
                     STANDARD RSO REVIEW
                   </span>
                 )}
               </div>
 
               {isUrgent && (
-                <div className="p-4 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-700/80 text-rose-900 dark:text-rose-200 text-xs space-y-1.5">
-                  <div className="font-bold text-rose-700 dark:text-rose-300 flex items-center gap-2">
+                <div className="p-4 rounded-xl bg-zinc-100 dark:bg-zinc-900 border-2 border-black dark:border-white text-black dark:text-white text-xs space-y-1.5">
+                  <div className="font-bold flex items-center gap-2">
                     <AlertOctagon className="w-4 h-4" />
                     BREAKTHROUGH CONTAMINATION ALERT
                   </div>
-                  <p className="leading-relaxed">
+                  <p className="leading-relaxed text-zinc-700 dark:text-zinc-300">
                     Parent isotope Mo-99 breakthrough ratio exceeds the AERB statutory limit (0.015%).
                     Vial is halted from disposal and segregated into secondary lead bunker pending RSO re-assay.
                   </p>
@@ -392,58 +396,58 @@ export function WasteCompliancePanel() {
               )}
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 font-mono tabular-nums">
-                <div className="p-3 rounded-xl bg-slate-50 dark:bg-[#090D16] border border-slate-200 dark:border-zinc-800">
-                  <span className="text-[10px] text-slate-500 dark:text-zinc-500 block uppercase font-sans">Activity Conc.</span>
-                  <span className="text-sm font-bold text-slate-900 dark:text-white">
+                <div className="p-3 rounded-xl bg-zinc-50 dark:bg-black border border-zinc-200 dark:border-zinc-800">
+                  <span className="text-[10px] text-zinc-500 dark:text-zinc-500 block uppercase font-sans">Activity Conc.</span>
+                  <span className="text-sm font-bold text-black dark:text-white">
                     {Math.round(classification.activity_concentration_bq_g).toLocaleString()} Bq/g
                   </span>
                 </div>
-                <div className="p-3 rounded-xl bg-slate-50 dark:bg-[#090D16] border border-slate-200 dark:border-zinc-800">
-                  <span className="text-[10px] text-slate-500 dark:text-zinc-500 block uppercase font-sans">Clearance Limit</span>
-                  <span className="text-sm font-bold text-emerald-600 dark:text-emerald-400">
+                <div className="p-3 rounded-xl bg-zinc-50 dark:bg-black border border-zinc-200 dark:border-zinc-800">
+                  <span className="text-[10px] text-zinc-500 dark:text-zinc-500 block uppercase font-sans">Clearance Limit</span>
+                  <span className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
                     {classification.clearance_level_bq_g} Bq/g
                   </span>
                 </div>
-                <div className="p-3 rounded-xl bg-slate-50 dark:bg-[#090D16] border border-slate-200 dark:border-zinc-800">
-                  <span className="text-[10px] text-slate-500 dark:text-zinc-500 block uppercase font-sans">Status</span>
+                <div className="p-3 rounded-xl bg-zinc-50 dark:bg-black border border-zinc-200 dark:border-zinc-800">
+                  <span className="text-[10px] text-zinc-500 dark:text-zinc-500 block uppercase font-sans">Status</span>
                   <span className="text-sm font-bold">
                     {classification.is_below_clearance ? (
-                      <span className="text-emerald-600 dark:text-emerald-400">Below Limit</span>
+                      <span className="text-black dark:text-white">Below Limit</span>
                     ) : (
-                      <span className="text-amber-600 dark:text-amber-400">Hold</span>
+                      <span className="text-zinc-500 dark:text-zinc-400">Hold</span>
                     )}
                   </span>
                 </div>
-                <div className="p-3 rounded-xl bg-slate-50 dark:bg-[#090D16] border border-slate-200 dark:border-zinc-800">
-                  <span className="text-[10px] text-slate-500 dark:text-zinc-500 block uppercase font-sans">Clearance Time</span>
-                  <span className="text-sm font-bold text-amber-600 dark:text-amber-300">
+                <div className="p-3 rounded-xl bg-zinc-50 dark:bg-black border border-zinc-200 dark:border-zinc-800">
+                  <span className="text-[10px] text-zinc-500 dark:text-zinc-500 block uppercase font-sans">Clearance Time</span>
+                  <span className="text-sm font-bold text-black dark:text-white">
                     {classification.clearance_time_remaining_hours.toFixed(1)} h
                   </span>
                 </div>
               </div>
 
-              <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#090D16] border border-slate-200 dark:border-zinc-800 space-y-2">
+              <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-black border border-zinc-200 dark:border-zinc-800 space-y-2">
                 <div className="flex flex-wrap items-center justify-between text-xs gap-2">
-                  <span className="text-slate-600 dark:text-zinc-400 font-medium">Recommended Disposal Stream:</span>
-                  <span className="px-2.5 py-0.5 rounded-md bg-slate-200 dark:bg-zinc-800 text-slate-900 dark:text-zinc-200 font-bold font-mono">
+                  <span className="text-zinc-600 dark:text-zinc-400 font-medium">Recommended Disposal Stream:</span>
+                  <span className="px-2.5 py-0.5 rounded-md bg-zinc-200 dark:bg-zinc-800 text-black dark:text-white font-bold font-mono">
                     {classification.recommended_stream}
                   </span>
                 </div>
-                <div className="text-xs text-slate-700 dark:text-zinc-300 border-t border-slate-200/80 dark:border-zinc-800/80 pt-2 leading-relaxed">
-                  <span className="font-bold text-slate-900 dark:text-zinc-200">RSO Protocol: </span>
+                <div className="text-xs text-zinc-700 dark:text-zinc-300 border-t border-zinc-200/80 dark:border-zinc-800/80 pt-2 leading-relaxed">
+                  <span className="font-bold text-black dark:text-white">RSO Protocol: </span>
                   {classification.rso_action_instructions}
                 </div>
               </div>
 
               {classification.compliance_notes && classification.compliance_notes.length > 0 && (
                 <div className="space-y-1.5 pt-1">
-                  <span className="text-[11px] text-slate-500 dark:text-zinc-500 uppercase tracking-wider block font-semibold">
+                  <span className="text-[11px] text-zinc-500 dark:text-zinc-500 uppercase tracking-wider block font-semibold">
                     Regulatory Audit Trails:
                   </span>
                   <ul className="space-y-1">
                     {classification.compliance_notes.map((note, idx) => (
-                      <li key={idx} className="text-xs text-slate-600 dark:text-zinc-400 flex items-start gap-1.5 leading-normal">
-                        <span className="text-slate-400 dark:text-zinc-600">•</span>
+                      <li key={idx} className="text-xs text-zinc-600 dark:text-zinc-400 flex items-start gap-1.5 leading-normal">
+                        <span className="text-zinc-400 dark:text-zinc-600">•</span>
                         <span>{note}</span>
                       </li>
                     ))}
@@ -455,27 +459,27 @@ export function WasteCompliancePanel() {
 
           {/* AERB Clearance Levels Reference */}
           {clearanceLevels.length > 0 && (
-            <div className="rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-zinc-800 p-4 shadow-sm transition-colors">
-              <h4 className="text-xs font-semibold text-slate-900 dark:text-zinc-200 uppercase tracking-wider mb-2.5">
+            <div className="rounded-2xl bg-white dark:bg-[#09090B] border border-zinc-200 dark:border-zinc-800 p-4 shadow-sm transition-colors">
+              <h4 className="text-xs font-semibold text-black dark:text-white uppercase tracking-wider mb-2.5">
                 Statutory AERB Clearance Levels (Code SC/MED-2)
               </h4>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs border-collapse">
-                  <thead className="bg-slate-50 dark:bg-[#090D16] text-slate-600 dark:text-zinc-400 border-b border-slate-200 dark:border-zinc-800 text-[11px] font-medium">
+                  <thead className="bg-zinc-50 dark:bg-black text-zinc-600 dark:text-zinc-400 border-b border-zinc-200 dark:border-zinc-800 text-[11px] font-medium">
                     <tr>
-                      <th className="py-2 px-3">Isotope</th>
-                      <th className="py-2 px-3">Half-Life</th>
-                      <th className="py-2 px-3">Limit (Bq/g)</th>
-                      <th className="py-2 px-3">Disposal Stream</th>
+                      <th className="py-2.5 px-3">Isotope</th>
+                      <th className="py-2.5 px-3">Half-Life</th>
+                      <th className="py-2.5 px-3">Limit (Bq/g)</th>
+                      <th className="py-2.5 px-3">Disposal Stream</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-zinc-800/80 font-mono text-slate-800 dark:text-zinc-300 tabular-nums">
+                  <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800/80 font-mono text-zinc-900 dark:text-zinc-100 tabular-nums">
                     {clearanceLevels.map((lvl) => (
-                      <tr key={lvl.isotope} className="hover:bg-slate-50 dark:hover:bg-zinc-800/30">
-                        <td className="py-2 px-3 font-bold text-slate-900 dark:text-zinc-200">{lvl.isotope}</td>
-                        <td className="py-2 px-3 text-slate-500 dark:text-zinc-400">{lvl.half_life}</td>
-                        <td className="py-2 px-3 text-amber-600 dark:text-amber-400 font-semibold">{lvl.clearance_level_bq_g} Bq/g</td>
-                        <td className="py-2 px-3 text-slate-500 dark:text-zinc-400 font-sans">{lvl.standard_stream}</td>
+                      <tr key={lvl.isotope} className="hover:bg-zinc-50 dark:hover:bg-zinc-900/40">
+                        <td className="py-2.5 px-3 font-bold text-black dark:text-white">{lvl.isotope}</td>
+                        <td className="py-2.5 px-3 text-zinc-500 dark:text-zinc-400">{lvl.half_life}</td>
+                        <td className="py-2.5 px-3 text-black dark:text-white font-bold">{lvl.clearance_level_bq_g} Bq/g</td>
+                        <td className="py-2.5 px-3 text-zinc-600 dark:text-zinc-400 font-sans">{lvl.standard_stream}</td>
                       </tr>
                     ))}
                   </tbody>

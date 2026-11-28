@@ -44,20 +44,23 @@ const MUMBAI_NODES: NodePoint[] = [
   { id: "JEHANGIR", name: "Jehangir Hospital", city: "Pune", lat: 18.5290, lng: 73.8745 },
 ];
 
-// Custom HTML Markers matching dark/light aesthetic
+// Custom HTML Markers matching rich black & white aesthetic
 function createMarkerIcon(label: string, isDepot?: boolean, isLate?: boolean, isDark = true) {
-  let bg = isDark ? "#064E3B" : "#D1FAE5";
-  let border = isDark ? "#10B981" : "#059669";
-  let text = isDark ? "#6EE7B7" : "#065F46";
+  let bg = isDark ? "#18181B" : "#FFFFFF";
+  let border = isDark ? "#3F3F46" : "#E4E4E7";
+  let text = isDark ? "#FAFAFA" : "#09090B";
+  let dot = isDark ? "#FFFFFF" : "#000000";
 
   if (isDepot) {
-    bg = isDark ? "#1E3A8A" : "#DBEAFE";
-    border = isDark ? "#3B82F6" : "#2563EB";
-    text = isDark ? "#93C5FD" : "#1E40AF";
+    bg = isDark ? "#FFFFFF" : "#000000";
+    border = isDark ? "#FFFFFF" : "#000000";
+    text = isDark ? "#000000" : "#FFFFFF";
+    dot = isDark ? "#000000" : "#FFFFFF";
   } else if (isLate) {
-    bg = isDark ? "#881337" : "#FFE4E6";
-    border = isDark ? "#F43F5E" : "#E11D48";
-    text = isDark ? "#FDA4AF" : "#9F1239";
+    bg = isDark ? "#000000" : "#000000";
+    border = isDark ? "#FAFAFA" : "#000000";
+    text = "#FFFFFF";
+    dot = "#FAFAFA";
   }
 
   return L.divIcon({
@@ -67,19 +70,19 @@ function createMarkerIcon(label: string, isDepot?: boolean, isLate?: boolean, is
         background: ${bg};
         border: 1.5px solid ${border};
         color: ${text};
-        border-radius: 6px;
-        padding: 3px 8px;
+        border-radius: 8px;
+        padding: 3px 9px;
         font-family: inherit;
         font-size: 11px;
         font-weight: 600;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+        box-shadow: ${isDark ? "0 4px 16px rgba(0,0,0,0.8)" : "0 4px 12px rgba(0,0,0,0.1)"};
         white-space: nowrap;
         transform: translate(-50%, -50%);
         display: inline-flex;
         align-items: center;
-        gap: 5px;
+        gap: 6px;
       ">
-        <span style="width: 6px; height: 6px; border-radius: 50%; background: ${border};"></span>
+        <span style="width: 6px; height: 6px; border-radius: 50%; background: ${dot};"></span>
         ${label}
       </div>
     `,
@@ -98,7 +101,7 @@ function MapViewController({ center, zoom }: { center: [number, number]; zoom: n
 }
 
 // Leaflet.heat integration layer using ESM HeatLayer
-function HeatmapLayer({ points }: { points: [number, number, number][] }) {
+function HeatmapLayer({ points, isDark = true }: { points: [number, number, number][]; isDark?: boolean }) {
   const map = useMap();
 
   useEffect(() => {
@@ -120,13 +123,20 @@ function HeatmapLayer({ points }: { points: [number, number, number][] }) {
             blur: 20,
             maxZoom: 13,
             max: 1.0,
-            minOpacity: 0.35,
-            gradient: {
-              0.2: "#3B82F6",
-              0.5: "#10B981",
-              0.75: "#F59E0B",
-              1.0: "#F43F5E",
-            },
+            minOpacity: 0.3,
+            gradient: isDark
+              ? {
+                  0.2: "#3F3F46",
+                  0.5: "#71717A",
+                  0.8: "#D4D4D8",
+                  1.0: "#FFFFFF",
+                }
+              : {
+                  0.2: "#A1A1AA",
+                  0.5: "#71717A",
+                  0.8: "#3F3F46",
+                  1.0: "#000000",
+                },
           });
           heatLayerInstance.addTo(map);
         }
@@ -145,8 +155,7 @@ function HeatmapLayer({ points }: { points: [number, number, number][] }) {
         }
       }
     };
-
-  }, [map, points]);
+  }, [map, points, isDark]);
 
   return null;
 }
@@ -242,16 +251,16 @@ export default function LeafletCorridorMap({
         />
 
         {/* Leaflet.heat Decay Heatmap Layer */}
-        <HeatmapLayer points={heatmapPoints} />
+        <HeatmapLayer points={heatmapPoints} isDark={isDark} />
 
         {/* Reach Radius from Depot */}
         <Circle
           center={[depot.lat, depot.lng]}
           radius={corridor === "delhi_ncr" ? 18000 : 45000}
           pathOptions={{
-            color: "#10B981",
-            fillColor: "#10B981",
-            fillOpacity: isDark ? 0.05 : 0.08,
+            color: isDark ? "#A1A1AA" : "#71717A",
+            fillColor: isDark ? "#FFFFFF" : "#000000",
+            fillOpacity: 0.03,
             weight: 1,
             dashArray: "4, 6",
           }}
@@ -262,9 +271,9 @@ export default function LeafletCorridorMap({
           <Polyline
             positions={routePositions}
             pathOptions={{
-              color: "#3B82F6",
-              weight: 2.5,
-              opacity: 0.9,
+              color: isDark ? "#FFFFFF" : "#000000",
+              weight: 2,
+              opacity: 0.85,
               dashArray: "6, 4",
             }}
           />
@@ -302,14 +311,14 @@ export default function LeafletCorridorMap({
               >
                 <Popup>
                   <div className="p-1 font-sans text-xs">
-                    <div className="font-bold text-emerald-600 dark:text-emerald-400">{hospital.name}</div>
-                    <div className="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5">City: {hospital.city}</div>
+                    <div className="font-bold text-black dark:text-white">{hospital.name}</div>
+                    <div className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">City: {hospital.city}</div>
                     {stop && (
-                      <div className="mt-1.5 space-y-1 text-[11px] border-t border-slate-200 dark:border-zinc-800 pt-1.5 font-mono tabular-nums">
-                        <div>Arrival: <span className="font-semibold">{stop.arrival_time_formatted}</span></div>
-                        <div>Delivered: <span className="text-emerald-600 dark:text-emerald-400 font-semibold">{Math.round(stop.delivered_activity_mbq).toLocaleString()} MBq</span></div>
-                        <div>Decay Loss: <span className="text-rose-600 dark:text-rose-400">-{Math.round(stop.decay_loss_mbq).toLocaleString()} MBq</span></div>
-                        <div className="text-slate-500 dark:text-zinc-400">Window: {stop.time_window}</div>
+                      <div className="mt-1.5 space-y-1 text-[11px] border-t border-zinc-200 dark:border-zinc-800 pt-1.5 font-mono tabular-nums">
+                        <div>Arrival: <span className="font-semibold text-black dark:text-white">{stop.arrival_time_formatted}</span></div>
+                        <div>Delivered: <span className="font-bold text-black dark:text-white">{Math.round(stop.delivered_activity_mbq).toLocaleString()} MBq</span></div>
+                        <div>Decay Loss: <span className="text-zinc-600 dark:text-zinc-400">-{Math.round(stop.decay_loss_mbq).toLocaleString()} MBq</span></div>
+                        <div className="text-zinc-500 dark:text-zinc-400">Window: {stop.time_window}</div>
                       </div>
                     )}
                   </div>

@@ -1,23 +1,23 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
+  --background: #ffffff;
+  --foreground: #09090b;
   --card: #ffffff;
-  --card-border: #e2e8f0;
-  --muted: #64748b;
-  --input-bg: #ffffff;
-  --table-head: #f1f5f9;
+  --card-border: #e4e4e7;
+  --muted: #71717a;
+  --input-bg: #f4f4f5;
+  --table-head: #f4f4f5;
 }
 
 .dark {
-  --background: #0b0f19;
-  --foreground: #f3f4f6;
-  --card: #111827;
-  --card-border: #1f2937;
-  --muted: #9ca3af;
-  --input-bg: #090d16;
-  --table-head: #090d16;
+  --background: #000000;
+  --foreground: #fafafa;
+  --card: #09090b;
+  --card-border: #27272a;
+  --muted: #a1a1aa;
+  --input-bg: #09090b;
+  --table-head: #09090b;
 }
 
 @theme inline {
@@ -33,6 +33,7 @@ body {
   font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   overflow-x: hidden;
   line-height: 1.5;
+  letter-spacing: -0.01em;
 }
 
 /* Ensure tabular numbers for exact columnar alignment */
@@ -40,10 +41,10 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Scrollbars */
+/* Luxury Monochrome Scrollbars */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
 }
 
 ::-webkit-scrollbar-track {
@@ -52,40 +53,40 @@ body {
 
 ::-webkit-scrollbar-thumb {
   background: var(--card-border);
-  border-radius: 3px;
+  border-radius: 2px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
   background: var(--muted);
 }
 
-/* Leaflet Popup Styling */
+/* Monochrome Leaflet Popup Styling */
 .dark .leaflet-popup-content-wrapper {
-  background: #0b0f19 !important;
-  color: #f3f4f6 !important;
-  border: 1px solid #374151 !important;
+  background: #09090b !important;
+  color: #fafafa !important;
+  border: 1px solid #27272a !important;
   border-radius: 8px !important;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.8) !important;
+  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.95) !important;
 }
 
 .dark .leaflet-popup-tip {
-  background: #0b0f19 !important;
-  border: 1px solid #374151 !important;
+  background: #09090b !important;
+  border: 1px solid #27272a !important;
 }
 
 .light .leaflet-popup-content-wrapper,
 :not(.dark) .leaflet-popup-content-wrapper {
   background: #ffffff !important;
-  color: #0f172a !important;
-  border: 1px solid #cbd5e1 !important;
+  color: #09090b !important;
+  border: 1px solid #e4e4e7 !important;
   border-radius: 8px !important;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1) !important;
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.08) !important;
 }
 
 .light .leaflet-popup-tip,
 :not(.dark) .leaflet-popup-tip {
   background: #ffffff !important;
-  border: 1px solid #cbd5e1 !important;
+  border: 1px solid #e4e4e7 !important;
 }
 
 .leaflet-container {
