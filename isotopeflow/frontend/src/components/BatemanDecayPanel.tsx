@@ -29,8 +29,11 @@ import {
   ResponsiveContainer,
   ReferenceLine,
 } from "recharts";
+import { useTheme } from "@/context/ThemeContext";
 
 export function BatemanDecayPanel() {
+  const { theme } = useTheme();
+  const isDark = theme === "dark";
   const [isotopes, setIsotopes] = useState<IsotopeInfo[]>([]);
   const [selectedIsotope, setSelectedIsotope] = useState<string>("Tc-99m");
 
@@ -125,31 +128,31 @@ export function BatemanDecayPanel() {
   return (
     <div className="space-y-6">
       {/* Top Banner */}
-      <div className="p-4 rounded-xl bg-[#111827] border border-zinc-800">
-        <div className="flex items-center gap-2">
-          <Clock className="w-4 h-4 text-emerald-400" />
-          <h2 className="text-sm font-bold text-white uppercase tracking-wider font-mono">
+      <div className="p-5 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-zinc-800 shadow-sm transition-colors">
+        <div className="flex items-center gap-2.5">
+          <Clock className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+          <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white uppercase tracking-wider">
             Analytical Decay & Bateman Ingrowth Physics Engine
           </h2>
         </div>
-        <p className="text-xs text-zinc-400 mt-0.5 font-mono">
-          Transient radioactive equilibrium (⁹⁹Mo → ⁹⁹ᵐTc) with route-coupled reverse dispatch back-calculation.
+        <p className="text-xs sm:text-sm text-slate-500 dark:text-zinc-400 mt-1 leading-relaxed">
+          Transient radioactive equilibrium (⁹⁹Mo → ⁹⁹ᵐTc) closed-form differential solver with route-coupled reverse dispatch back-calculation.
         </p>
       </div>
 
       {error && (
-        <div className="p-3 rounded-lg bg-rose-950/40 border border-rose-800 text-xs font-mono text-rose-300">
+        <div className="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-xs font-mono text-rose-700 dark:text-rose-300">
           {error}
         </div>
       )}
 
       {/* KPI Stats Bar */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <MetricCard
           title="OPTIMAL PEAK TIME (t_peak)"
           value={`${generatorResult?.peak_time_hours?.toFixed(2) || "22.85"} h`}
           subtitle="Theoretical Maximum Ingrowth"
-          icon={<Clock className="w-4 h-4 text-emerald-400" />}
+          icon={<Clock className="w-4 h-4 text-emerald-500 dark:text-emerald-400" />}
           badge="Closed-Form"
           badgeColor="emerald"
         />
@@ -157,13 +160,13 @@ export function BatemanDecayPanel() {
           title="PEAK DAUGHTER ACTIVITY"
           value={`${Math.round(generatorResult?.peak_tc99m_mbq || 26400).toLocaleString()} MBq`}
           subtitle="Max Obtainable at Peak"
-          icon={<Sparkles className="w-4 h-4 text-emerald-400" />}
+          icon={<Sparkles className="w-4 h-4 text-emerald-500 dark:text-emerald-400" />}
         />
         <MetricCard
           title="BRANCHING RATIO (b)"
           value="0.876"
           subtitle="Mo-99 → Tc-99m Decay Channel"
-          icon={<Radio className="w-4 h-4 text-zinc-400" />}
+          icon={<Radio className="w-4 h-4 text-slate-500 dark:text-zinc-400" />}
           badge="NNDC Verified"
           badgeColor="zinc"
         />
@@ -171,35 +174,35 @@ export function BatemanDecayPanel() {
           title="DISPATCH LOSS (2.5h)"
           value={`${reverseResult?.loss_percentage?.toFixed(1) || "25.0"}%`}
           subtitle="Transit Decay Loss"
-          icon={<Flame className="w-4 h-4 text-rose-400" />}
+          icon={<Flame className="w-4 h-4 text-rose-500 dark:text-rose-400" />}
           badgeColor="rose"
           badge="Decay Loss"
         />
       </div>
 
-      {/* Recharts Bateman Ingrowth Line Chart (Requirement #3) */}
-      <div className="rounded-xl bg-[#111827] border border-zinc-800 p-4 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 pb-3">
+      {/* Recharts Bateman Ingrowth Line Chart */}
+      <div className="rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-zinc-800 p-5 space-y-4 shadow-sm transition-colors">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-zinc-800/80 pb-3">
           <div className="flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-amber-400" />
-            <h3 className="text-xs font-semibold text-zinc-100 uppercase tracking-wider font-mono">
+            <Sparkles className="w-4 h-4 text-amber-500 dark:text-amber-400" />
+            <h3 className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-zinc-100 uppercase tracking-wider">
               ⁹⁹Mo Parent Decay vs. ⁹⁹ᵐTc Daughter Ingrowth Equilibrium Curve
             </h3>
           </div>
-          <div className="flex items-center gap-3 text-[11px] font-mono text-zinc-400">
+          <div className="flex flex-wrap items-center gap-3 text-xs text-slate-600 dark:text-zinc-400">
             <span className="flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-amber-400" /> ⁹⁹Mo Parent (t1/2 = 65.94h)
+              <span className="w-2.5 h-2.5 rounded-full bg-amber-500" /> ⁹⁹Mo Parent (t½ = 65.94h)
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" /> ⁹⁹ᵐTc Daughter (t1/2 = 6.01h)
+              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" /> ⁹⁹ᵐTc Daughter (t½ = 6.01h)
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-rose-400" /> Peak Elution (22.85h)
+              <span className="w-2.5 h-2.5 rounded-full bg-rose-500" /> Peak Elution (22.85h)
             </span>
           </div>
         </div>
 
-        <div className="h-[280px] w-full pt-2">
+        <div className="h-[300px] w-full pt-2">
           {loading ? (
             <div className="h-full flex items-center justify-center">
               <SkeletonTable rows={4} cols={4} />
@@ -207,29 +210,30 @@ export function BatemanDecayPanel() {
           ) : (
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={chartPoints} margin={{ top: 10, right: 30, left: 10, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#1F2937" vertical={false} />
+                <CartesianGrid strokeDasharray="3 3" stroke={isDark ? "#1F2937" : "#F1F5F9"} vertical={false} />
                 <XAxis
                   dataKey="hour"
-                  stroke="#6B7280"
+                  stroke={isDark ? "#9CA3AF" : "#64748B"}
                   fontSize={11}
                   fontFamily="monospace"
                   tickFormatter={(val) => `${val}h`}
                 />
                 <YAxis
-                  stroke="#6B7280"
+                  stroke={isDark ? "#9CA3AF" : "#64748B"}
                   fontSize={11}
                   fontFamily="monospace"
                   tickFormatter={(val) => `${Math.round(val / 1000)}k`}
                 />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: "#0B0F19",
-                    borderColor: "#374151",
-                    borderRadius: "8px",
+                    backgroundColor: isDark ? "#0B0F19" : "#FFFFFF",
+                    borderColor: isDark ? "#374151" : "#E2E8F0",
+                    borderRadius: "10px",
+                    boxShadow: "0 4px 6px -1px rgb(0 0 0 / 0.1)",
                     fontSize: "12px",
                     fontFamily: "monospace",
                   }}
-                  itemStyle={{ color: "#E5E7EB" }}
+                  itemStyle={{ color: isDark ? "#E5E7EB" : "#0F172A" }}
                 />
                 <ReferenceLine
                   x={22.8}
@@ -238,7 +242,7 @@ export function BatemanDecayPanel() {
                   label={{
                     value: "t_peak = 22.85h",
                     fill: "#F43F5E",
-                    fontSize: 10,
+                    fontSize: 11,
                     fontFamily: "monospace",
                   }}
                 />
@@ -267,18 +271,18 @@ export function BatemanDecayPanel() {
       {/* Grid: Elution Parameters + Forward & Reverse Decay Calculators */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Left: Generator Parameter Inputs */}
-        <div className="rounded-xl bg-[#111827] border border-zinc-800 p-4 space-y-4">
-          <div className="flex items-center justify-between border-b border-zinc-800 pb-2">
-            <h3 className="text-xs font-semibold text-zinc-100 uppercase tracking-wider font-mono flex items-center gap-1.5">
-              <Zap className="w-3.5 h-3.5 text-amber-400" />
+        <div className="rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-zinc-800 p-5 space-y-4 shadow-sm transition-colors">
+          <div className="flex items-center justify-between border-b border-slate-100 dark:border-zinc-800/80 pb-3">
+            <h3 className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-zinc-100 uppercase tracking-wider flex items-center gap-2">
+              <Zap className="w-4 h-4 text-amber-500 dark:text-amber-400" />
               Generator Ingrowth Parameters
             </h3>
-            <span className="text-[10px] font-mono text-zinc-400">Bateman Model</span>
+            <span className="text-xs font-mono text-slate-500 dark:text-zinc-400">Bateman Model</span>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 text-xs font-mono">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
             <div>
-              <label className="block text-zinc-400 text-[11px] mb-1">
+              <label className="block text-slate-600 dark:text-zinc-400 text-xs font-medium mb-1.5">
                 Mo-99 Loading (MBq / 1 Ci ≈ 37 GBq)
               </label>
               <input
@@ -287,11 +291,11 @@ export function BatemanDecayPanel() {
                 min="1000"
                 value={mo99Loading}
                 onChange={(e) => setMo99Loading(parseFloat(e.target.value) || 37000)}
-                className="w-full bg-[#090D16] border border-zinc-800 rounded px-2.5 py-1.5 text-zinc-200 focus:outline-none focus:border-zinc-600"
+                className="w-full bg-slate-50 dark:bg-[#090D16] border border-slate-300 dark:border-zinc-800 rounded-lg px-3 py-2 text-slate-900 dark:text-zinc-200 font-mono text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500"
               />
             </div>
             <div>
-              <label className="block text-zinc-400 text-[11px] mb-1">
+              <label className="block text-slate-600 dark:text-zinc-400 text-xs font-medium mb-1.5">
                 Ingrowth Timeline (hours)
               </label>
               <input
@@ -301,16 +305,16 @@ export function BatemanDecayPanel() {
                 max="168"
                 value={generatorHours}
                 onChange={(e) => setGeneratorHours(parseFloat(e.target.value) || 72)}
-                className="w-full bg-[#090D16] border border-zinc-800 rounded px-2.5 py-1.5 text-zinc-200 focus:outline-none focus:border-zinc-600"
+                className="w-full bg-slate-50 dark:bg-[#090D16] border border-slate-300 dark:border-zinc-800 rounded-lg px-3 py-2 text-slate-900 dark:text-zinc-200 font-mono text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500"
               />
             </div>
-            <div className="col-span-2 flex justify-end pt-1">
+            <div className="sm:col-span-2 flex justify-end pt-1">
               <button
                 onClick={handleRecalculateGenerator}
                 disabled={calcLoading}
-                className="px-3 py-1 bg-zinc-100 hover:bg-white text-zinc-950 rounded text-xs font-mono font-semibold flex items-center gap-1.5 transition"
+                className="px-4 py-2 bg-slate-900 dark:bg-zinc-100 hover:bg-slate-800 dark:hover:bg-white text-white dark:text-zinc-950 rounded-lg text-xs font-semibold flex items-center gap-2 transition shadow-sm"
               >
-                <RefreshCw className={`w-3 h-3 ${calcLoading ? "animate-spin text-zinc-800" : ""}`} />
+                <RefreshCw className={`w-3.5 h-3.5 ${calcLoading ? "animate-spin text-white dark:text-zinc-800" : ""}`} />
                 <span>Simulate Ingrowth</span>
               </button>
             </div>
@@ -318,29 +322,29 @@ export function BatemanDecayPanel() {
 
           {/* Sample Table of Ingrowth Points */}
           {generatorResult && (
-            <div className="rounded border border-zinc-800 overflow-hidden">
+            <div className="rounded-xl border border-slate-200 dark:border-zinc-800 overflow-hidden">
               <table className="w-full text-left text-xs border-collapse">
-                <thead className="bg-[#090D16] text-zinc-400 font-mono text-[11px] border-b border-zinc-800">
+                <thead className="bg-slate-50 dark:bg-[#090D16] text-slate-600 dark:text-zinc-400 font-medium text-[11px] border-b border-slate-200 dark:border-zinc-800">
                   <tr>
-                    <th className="py-1.5 px-3">Time</th>
-                    <th className="py-1.5 px-3">Mo-99 (Parent)</th>
-                    <th className="py-1.5 px-3">Tc-99m (Daughter)</th>
-                    <th className="py-1.5 px-3 text-right">Daughter/Parent</th>
+                    <th className="py-2 px-3">Time</th>
+                    <th className="py-2 px-3">Mo-99 (Parent)</th>
+                    <th className="py-2 px-3">Tc-99m (Daughter)</th>
+                    <th className="py-2 px-3 text-right">Daughter/Parent</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-zinc-800/80 font-mono text-zinc-300 tabular-nums">
+                <tbody className="divide-y divide-slate-100 dark:divide-zinc-800/80 font-mono text-slate-800 dark:text-zinc-300 tabular-nums">
                   {generatorResult.time_points
                     .filter((_, idx) => idx % Math.max(1, Math.floor(generatorResult.time_points.length / 6)) === 0)
                     .map((pt, i) => (
-                      <tr key={i} className="hover:bg-zinc-800/30">
-                        <td className="py-1.5 px-3 text-zinc-400">{pt.hours.toFixed(1)} h</td>
-                        <td className="py-1.5 px-3 text-amber-400">
+                      <tr key={i} className="hover:bg-slate-50 dark:hover:bg-zinc-800/30">
+                        <td className="py-2 px-3 text-slate-500 dark:text-zinc-400">{pt.hours.toFixed(1)} h</td>
+                        <td className="py-2 px-3 text-amber-600 dark:text-amber-400">
                           {Math.round(pt.mo99_activity_mbq).toLocaleString()} MBq
                         </td>
-                        <td className="py-1.5 px-3 text-emerald-400 font-semibold">
+                        <td className="py-2 px-3 text-emerald-600 dark:text-emerald-400 font-semibold">
                           {Math.round(pt.tc99m_activity_mbq).toLocaleString()} MBq
                         </td>
-                        <td className="py-1.5 px-3 text-zinc-400 text-right">
+                        <td className="py-2 px-3 text-slate-500 dark:text-zinc-400 text-right">
                           {(pt.ratio * 100).toFixed(1)}%
                         </td>
                       </tr>
@@ -352,23 +356,23 @@ export function BatemanDecayPanel() {
         </div>
 
         {/* Right: Forward & Reverse Calculators */}
-        <div className="space-y-4">
+        <div className="space-y-5">
           {/* Forward Single Isotope Decay */}
-          <div className="rounded-xl bg-[#111827] border border-zinc-800 p-4 space-y-3">
-            <div className="flex items-center justify-between border-b border-zinc-800 pb-2">
-              <h3 className="text-xs font-semibold text-zinc-100 uppercase tracking-wider font-mono flex items-center gap-1.5">
-                <TrendingDown className="w-3.5 h-3.5 text-emerald-400" />
+          <div className="rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-zinc-800 p-5 space-y-3.5 shadow-sm transition-colors">
+            <div className="flex items-center justify-between border-b border-slate-100 dark:border-zinc-800/80 pb-2.5">
+              <h3 className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-zinc-100 uppercase tracking-wider flex items-center gap-2">
+                <TrendingDown className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                 Forward Decay: A(t) = A₀ · exp(-λt)
               </h3>
             </div>
 
-            <div className="grid grid-cols-3 gap-2.5 text-xs font-mono">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
               <div>
-                <label className="block text-zinc-400 text-[11px] mb-1">Isotope</label>
+                <label className="block text-slate-600 dark:text-zinc-400 text-xs font-medium mb-1">Isotope</label>
                 <select
                   value={selectedIsotope}
                   onChange={(e) => setSelectedIsotope(e.target.value)}
-                  className="w-full bg-[#090D16] border border-zinc-800 rounded px-2 py-1.5 text-zinc-200 focus:outline-none"
+                  className="w-full bg-slate-50 dark:bg-[#090D16] border border-slate-300 dark:border-zinc-800 rounded-lg px-2.5 py-2 text-slate-900 dark:text-zinc-200 font-mono text-xs focus:outline-none"
                 >
                   <option value="Tc-99m">Tc-99m (6.01h)</option>
                   <option value="F-18">F-18 (1.83h)</option>
@@ -379,32 +383,32 @@ export function BatemanDecayPanel() {
               </div>
 
               <div>
-                <label className="block text-zinc-400 text-[11px] mb-1">A₀ (MBq)</label>
+                <label className="block text-slate-600 dark:text-zinc-400 text-xs font-medium mb-1">A₀ (MBq)</label>
                 <input
                   type="number"
                   step="1000"
                   value={initialActivity}
                   onChange={(e) => setInitialActivity(parseFloat(e.target.value) || 0)}
-                  className="w-full bg-[#090D16] border border-zinc-800 rounded px-2 py-1.5 text-zinc-200 focus:outline-none"
+                  className="w-full bg-slate-50 dark:bg-[#090D16] border border-slate-300 dark:border-zinc-800 rounded-lg px-2.5 py-2 text-slate-900 dark:text-zinc-200 font-mono text-xs focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-zinc-400 text-[11px] mb-1">Elapsed Time (h)</label>
+                <label className="block text-slate-600 dark:text-zinc-400 text-xs font-medium mb-1">Elapsed Time (h)</label>
                 <input
                   type="number"
                   step="1"
                   value={elapsedHours}
                   onChange={(e) => setElapsedHours(parseFloat(e.target.value) || 0)}
-                  className="w-full bg-[#090D16] border border-zinc-800 rounded px-2 py-1.5 text-zinc-200 focus:outline-none"
+                  className="w-full bg-slate-50 dark:bg-[#090D16] border border-slate-300 dark:border-zinc-800 rounded-lg px-2.5 py-2 text-slate-900 dark:text-zinc-200 font-mono text-xs focus:outline-none"
                 />
               </div>
 
-              <div className="col-span-3 flex justify-end pt-1">
+              <div className="sm:col-span-3 flex justify-end pt-1">
                 <button
                   onClick={handleRecalculateDecay}
                   disabled={calcLoading}
-                  className="px-3 py-1 bg-zinc-100 hover:bg-white text-zinc-950 rounded text-xs font-mono font-semibold transition"
+                  className="px-4 py-1.5 bg-slate-900 dark:bg-zinc-100 hover:bg-slate-800 dark:hover:bg-white text-white dark:text-zinc-950 rounded-lg text-xs font-semibold transition shadow-sm"
                 >
                   Compute Remaining
                 </button>
@@ -412,22 +416,22 @@ export function BatemanDecayPanel() {
             </div>
 
             {decayResult && (
-              <div className="grid grid-cols-3 gap-2 pt-1 font-mono tabular-nums text-xs">
-                <div className="p-2 rounded bg-[#090D16] border border-zinc-800">
-                  <span className="text-[10px] text-zinc-500 block">Remaining A(t)</span>
-                  <span className="text-sm font-bold text-emerald-400">
+              <div className="grid grid-cols-3 gap-2.5 pt-1 font-mono tabular-nums text-xs">
+                <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-[#090D16] border border-slate-200 dark:border-zinc-800">
+                  <span className="text-[10px] text-slate-500 dark:text-zinc-500 block">Remaining A(t)</span>
+                  <span className="text-sm font-bold text-emerald-600 dark:text-emerald-400">
                     {Math.round(decayResult.remaining_activity_mbq).toLocaleString()} MBq
                   </span>
                 </div>
-                <div className="p-2 rounded bg-[#090D16] border border-zinc-800">
-                  <span className="text-[10px] text-zinc-500 block">Retained</span>
-                  <span className="text-sm font-bold text-zinc-200">
+                <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-[#090D16] border border-slate-200 dark:border-zinc-800">
+                  <span className="text-[10px] text-slate-500 dark:text-zinc-500 block">Retained</span>
+                  <span className="text-sm font-bold text-slate-800 dark:text-zinc-200">
                     {(decayResult.fraction_remaining * 100).toFixed(1)}%
                   </span>
                 </div>
-                <div className="p-2 rounded bg-[#090D16] border border-zinc-800">
-                  <span className="text-[10px] text-zinc-500 block">Decayed</span>
-                  <span className="text-sm font-bold text-rose-400">
+                <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-[#090D16] border border-slate-200 dark:border-zinc-800">
+                  <span className="text-[10px] text-slate-500 dark:text-zinc-500 block">Decayed</span>
+                  <span className="text-sm font-bold text-rose-600 dark:text-rose-400">
                     {decayResult.percent_decayed.toFixed(1)}%
                   </span>
                 </div>
@@ -436,17 +440,17 @@ export function BatemanDecayPanel() {
           </div>
 
           {/* Reverse Dispatch Back-Calculator */}
-          <div className="rounded-xl bg-[#111827] border border-zinc-800 p-4 space-y-3">
-            <div className="flex items-center justify-between border-b border-zinc-800 pb-2">
-              <h3 className="text-xs font-semibold text-zinc-100 uppercase tracking-wider font-mono flex items-center gap-1.5">
-                <Flame className="w-3.5 h-3.5 text-amber-400" />
+          <div className="rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-zinc-800 p-5 space-y-3.5 shadow-sm transition-colors">
+            <div className="flex items-center justify-between border-b border-slate-100 dark:border-zinc-800/80 pb-2.5">
+              <h3 className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-zinc-100 uppercase tracking-wider flex items-center gap-2">
+                <Flame className="w-4 h-4 text-amber-500 dark:text-amber-400" />
                 Dispatch Back-Calculator: A₀ = A(t) · exp(+λt)
               </h3>
             </div>
 
-            <div className="grid grid-cols-2 gap-2.5 text-xs font-mono">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
               <div>
-                <label className="block text-zinc-400 text-[11px] mb-1">
+                <label className="block text-slate-600 dark:text-zinc-400 text-xs font-medium mb-1">
                   Required Dose at Hospital (MBq)
                 </label>
                 <input
@@ -454,12 +458,12 @@ export function BatemanDecayPanel() {
                   step="500"
                   value={requiredActivity}
                   onChange={(e) => setRequiredActivity(parseFloat(e.target.value) || 0)}
-                  className="w-full bg-[#090D16] border border-zinc-800 rounded px-2 py-1.5 text-zinc-200 focus:outline-none"
+                  className="w-full bg-slate-50 dark:bg-[#090D16] border border-slate-300 dark:border-zinc-800 rounded-lg px-2.5 py-2 text-slate-900 dark:text-zinc-200 font-mono text-xs focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-zinc-400 text-[11px] mb-1">
+                <label className="block text-slate-600 dark:text-zinc-400 text-xs font-medium mb-1">
                   Transit Duration (hours)
                 </label>
                 <input
@@ -467,15 +471,15 @@ export function BatemanDecayPanel() {
                   step="0.5"
                   value={transitHours}
                   onChange={(e) => setTransitHours(parseFloat(e.target.value) || 0)}
-                  className="w-full bg-[#090D16] border border-zinc-800 rounded px-2 py-1.5 text-zinc-200 focus:outline-none"
+                  className="w-full bg-slate-50 dark:bg-[#090D16] border border-slate-300 dark:border-zinc-800 rounded-lg px-2.5 py-2 text-slate-900 dark:text-zinc-200 font-mono text-xs focus:outline-none"
                 />
               </div>
 
-              <div className="col-span-2 flex justify-end pt-1">
+              <div className="sm:col-span-2 flex justify-end pt-1">
                 <button
                   onClick={handleRecalculateReverse}
                   disabled={calcLoading}
-                  className="px-3 py-1 bg-zinc-100 hover:bg-white text-zinc-950 rounded text-xs font-mono font-semibold transition"
+                  className="px-4 py-1.5 bg-slate-900 dark:bg-zinc-100 hover:bg-slate-800 dark:hover:bg-white text-white dark:text-zinc-950 rounded-lg text-xs font-semibold transition shadow-sm"
                 >
                   Compute Required A₀
                 </button>
@@ -483,16 +487,16 @@ export function BatemanDecayPanel() {
             </div>
 
             {reverseResult && (
-              <div className="grid grid-cols-2 gap-2 pt-1 font-mono tabular-nums text-xs">
-                <div className="p-2 rounded bg-[#090D16] border border-zinc-800">
-                  <span className="text-[10px] text-zinc-500 block">Required Dispatch A₀</span>
-                  <span className="text-sm font-bold text-amber-400">
+              <div className="grid grid-cols-2 gap-2.5 pt-1 font-mono tabular-nums text-xs">
+                <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-[#090D16] border border-slate-200 dark:border-zinc-800">
+                  <span className="text-[10px] text-slate-500 dark:text-zinc-500 block">Required Dispatch A₀</span>
+                  <span className="text-sm font-bold text-amber-600 dark:text-amber-400">
                     {Math.round(reverseResult.dispatch_activity_mbq).toLocaleString()} MBq
                   </span>
                 </div>
-                <div className="p-2 rounded bg-[#090D16] border border-zinc-800">
-                  <span className="text-[10px] text-zinc-500 block">In-Transit Loss</span>
-                  <span className="text-sm font-bold text-rose-400">
+                <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-[#090D16] border border-slate-200 dark:border-zinc-800">
+                  <span className="text-[10px] text-slate-500 dark:text-zinc-500 block">In-Transit Loss</span>
+                  <span className="text-sm font-bold text-rose-600 dark:text-rose-400">
                     -{Math.round(reverseResult.decay_loss_mbq).toLocaleString()} MBq ({reverseResult.loss_percentage.toFixed(1)}%)
                   </span>
                 </div>

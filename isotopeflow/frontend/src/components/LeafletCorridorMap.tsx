@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import {
@@ -13,6 +13,7 @@ import {
   useMap,
 } from "react-leaflet";
 import { SolvedRoute } from "@/lib/api";
+import { useTheme } from "@/context/ThemeContext";
 
 interface NodePoint {
   id: string;
@@ -43,11 +44,21 @@ const MUMBAI_NODES: NodePoint[] = [
   { id: "JEHANGIR", name: "Jehangir Hospital", city: "Pune", lat: 18.5290, lng: 73.8745 },
 ];
 
-// Custom HTML Markers matching dark-slate console aesthetic
-function createMarkerIcon(label: string, isDepot?: boolean, isLate?: boolean) {
-  const bg = isDepot ? "#1E3A8A" : isLate ? "#881337" : "#064E3B";
-  const border = isDepot ? "#3B82F6" : isLate ? "#F43F5E" : "#10B981";
-  const text = isDepot ? "#93C5FD" : isLate ? "#FDA4AF" : "#6EE7B7";
+// Custom HTML Markers matching dark/light aesthetic
+function createMarkerIcon(label: string, isDepot?: boolean, isLate?: boolean, isDark = true) {
+  let bg = isDark ? "#064E3B" : "#D1FAE5";
+  let border = isDark ? "#10B981" : "#059669";
+  let text = isDark ? "#6EE7B7" : "#065F46";
+
+  if (isDepot) {
+    bg = isDark ? "#1E3A8A" : "#DBEAFE";
+    border = isDark ? "#3B82F6" : "#2563EB";
+    text = isDark ? "#93C5FD" : "#1E40AF";
+  } else if (isLate) {
+    bg = isDark ? "#881337" : "#FFE4E6";
+    border = isDark ? "#F43F5E" : "#E11D48";
+    text = isDark ? "#FDA4AF" : "#9F1239";
+  }
 
   return L.divIcon({
     className: "leaflet-custom-marker",
@@ -57,11 +68,11 @@ function createMarkerIcon(label: string, isDepot?: boolean, isLate?: boolean) {
         border: 1.5px solid ${border};
         color: ${text};
         border-radius: 6px;
-        padding: 2px 7px;
-        font-family: monospace;
+        padding: 3px 8px;
+        font-family: inherit;
         font-size: 11px;
         font-weight: 600;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.7);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.25);
         white-space: nowrap;
         transform: translate(-50%, -50%);
         display: inline-flex;
@@ -86,40 +97,55 @@ function MapViewController({ center, zoom }: { center: [number, number]; zoom: n
   return null;
 }
 
-// Leaflet.heat integration layer
+// Leaflet.heat integration layer using ESM HeatLayer
 function HeatmapLayer({ points }: { points: [number, number, number][] }) {
   const map = useMap();
 
   useEffect(() => {
     if (!map || typeof window === "undefined" || points.length === 0) return;
 
-    // Load leaflet.heat on client
-    require("leaflet.heat");
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    let heatLayerInstance: any = null;
+    let cancelled = false;
 
-    const heatLayer = (L as unknown as {
-      heatLayer: (
-        latlngs: [number, number, number][],
-        options: Record<string, unknown>
-      ) => L.Layer;
-    }).heatLayer(points, {
-      radius: 32,
-      blur: 20,
-      maxZoom: 13,
-      max: 1.0,
-      minOpacity: 0.35,
-      gradient: {
-        0.2: "#3B82F6",
-        0.5: "#10B981",
-        0.75: "#F59E0B",
-        1.0: "#F43F5E",
-      },
-    });
-
-    heatLayer.addTo(map);
+    // Dynamically import ESM HeatLayer from leaflet.heat
+    import("leaflet.heat")
+      .then((mod) => {
+        if (cancelled || !map) return;
+        const HeatLayerClass = mod.HeatLayer;
+        if (HeatLayerClass) {
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          heatLayerInstance = new (HeatLayerClass as any)(points, {
+            radius: 32,
+            blur: 20,
+            maxZoom: 13,
+            max: 1.0,
+            minOpacity: 0.35,
+            gradient: {
+              0.2: "#3B82F6",
+              0.5: "#10B981",
+              0.75: "#F59E0B",
+              1.0: "#F43F5E",
+            },
+          });
+          heatLayerInstance.addTo(map);
+        }
+      })
+      .catch((err) => {
+        console.warn("Leaflet.heat layer warning:", err);
+      });
 
     return () => {
-      map.removeLayer(heatLayer);
+      cancelled = true;
+      if (heatLayerInstance && map) {
+        try {
+          map.removeLayer(heatLayerInstance);
+        } catch {
+          // ignore cleanup error if map already torn down
+        }
+      }
     };
+
   }, [map, points]);
 
   return null;
@@ -136,6 +162,9 @@ export default function LeafletCorridorMap({
   isotope,
   routes,
 }: LeafletCorridorMapProps) {
+  const { theme } = useTheme();
+  const isDark = theme !== "light";
+
   const nodes = corridor === "delhi_ncr" ? DELHI_NODES : MUMBAI_NODES;
 
   const { center, zoom } = useMemo(() => {
@@ -172,11 +201,11 @@ export default function LeafletCorridorMap({
     stops.forEach((stop, idx) => {
       const match = nodes.find((n) => stop.hospital_name.includes(n.name.split(" ")[0]));
       if (match) {
-        // Activity concentration intensity scaled from 0.8 to 0.4 based on decay
+        // Activity concentration intensity scaled based on decay
         const intensity = Math.max(0.35, 0.9 - idx * 0.08);
         pts.push([match.lat, match.lng, intensity]);
 
-        // Add interpolated midpoints along transit leg
+        // Interpolated midpoints along transit leg
         const prev = idx === 0 ? depot : nodes.find((n) => stops[idx - 1]?.hospital_name.includes(n.name.split(" ")[0])) || depot;
         const midLat = (prev.lat + match.lat) / 2;
         const midLng = (prev.lng + match.lng) / 2;
@@ -187,21 +216,27 @@ export default function LeafletCorridorMap({
     return pts;
   }, [depot, stops, nodes]);
 
+  // Select Carto tile based on current theme
+  const tileUrl = isDark
+    ? "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+    : "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png";
+
   return (
-    <div className="relative w-full h-[380px] rounded-lg overflow-hidden border border-zinc-800 bg-[#090D16]">
+    <div className="relative w-full h-[380px] rounded-xl overflow-hidden border border-slate-200 dark:border-zinc-800 bg-slate-100 dark:bg-[#090D16]">
       <MapContainer
         center={center}
         zoom={zoom}
         scrollWheelZoom={false}
         className="w-full h-full z-10"
-        style={{ background: "#09090B" }}
+        style={{ background: isDark ? "#09090B" : "#F8FAFC" }}
       >
         <MapViewController center={center} zoom={zoom} />
 
-        {/* CARTO Dark Matter Tiles */}
+        {/* CARTO Basemap Tiles (Dark Matter in dark mode, Positron in light mode) */}
         <TileLayer
+          key={tileUrl}
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
-          url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+          url={tileUrl}
           subdomains="abcd"
           maxZoom={19}
         />
@@ -216,7 +251,7 @@ export default function LeafletCorridorMap({
           pathOptions={{
             color: "#10B981",
             fillColor: "#10B981",
-            fillOpacity: 0.04,
+            fillOpacity: isDark ? 0.05 : 0.08,
             weight: 1,
             dashArray: "4, 6",
           }}
@@ -229,7 +264,7 @@ export default function LeafletCorridorMap({
             pathOptions={{
               color: "#3B82F6",
               weight: 2.5,
-              opacity: 0.85,
+              opacity: 0.9,
               dashArray: "6, 4",
             }}
           />
@@ -238,13 +273,13 @@ export default function LeafletCorridorMap({
         {/* Depot Hub Marker */}
         <Marker
           position={[depot.lat, depot.lng]}
-          icon={createMarkerIcon("DEPOT: " + depot.name.split(" ")[0], true)}
+          icon={createMarkerIcon("DEPOT: " + depot.name.split(" ")[0], true, false, isDark)}
         >
-          <Popup className="leaflet-dark-popup">
-            <div className="p-1 font-mono text-xs text-zinc-100 bg-[#0B0F19]">
-              <div className="font-bold text-blue-400">{depot.name}</div>
-              <div className="text-[11px] text-zinc-400 mt-1">Origin Radiopharmacy Hub</div>
-              <div className="text-[10px] text-zinc-500 mt-0.5">
+          <Popup>
+            <div className="p-1 font-sans text-xs">
+              <div className="font-bold text-blue-600 dark:text-blue-400">{depot.name}</div>
+              <div className="text-[11px] text-slate-500 dark:text-zinc-400 mt-1">Origin Radiopharmacy Hub</div>
+              <div className="text-[10px] text-slate-600 dark:text-zinc-500 mt-0.5 font-mono">
                 Dispatch A₀: {Math.round(primaryRoute?.initial_dispatch_mbq || 0).toLocaleString()} MBq
               </div>
             </div>
@@ -263,18 +298,18 @@ export default function LeafletCorridorMap({
               <Marker
                 key={hospital.id}
                 position={[hospital.lat, hospital.lng]}
-                icon={createMarkerIcon(label, false, isLate)}
+                icon={createMarkerIcon(label, false, isLate, isDark)}
               >
-                <Popup className="leaflet-dark-popup">
-                  <div className="p-1 font-mono text-xs text-zinc-100 bg-[#0B0F19]">
-                    <div className="font-bold text-emerald-400">{hospital.name}</div>
-                    <div className="text-[11px] text-zinc-400 mt-1">City: {hospital.city}</div>
+                <Popup>
+                  <div className="p-1 font-sans text-xs">
+                    <div className="font-bold text-emerald-600 dark:text-emerald-400">{hospital.name}</div>
+                    <div className="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5">City: {hospital.city}</div>
                     {stop && (
-                      <div className="mt-1 space-y-0.5 text-[10px] text-zinc-300 border-t border-zinc-800 pt-1">
-                        <div>Arrival: <span className="font-semibold text-white">{stop.arrival_time_formatted}</span></div>
-                        <div>Delivered: <span className="text-emerald-400 font-semibold">{Math.round(stop.delivered_activity_mbq).toLocaleString()} MBq</span></div>
-                        <div>Decay Loss: <span className="text-rose-400">-{Math.round(stop.decay_loss_mbq).toLocaleString()} MBq</span></div>
-                        <div>Window: <span className="text-zinc-400">{stop.time_window}</span></div>
+                      <div className="mt-1.5 space-y-1 text-[11px] border-t border-slate-200 dark:border-zinc-800 pt-1.5 font-mono tabular-nums">
+                        <div>Arrival: <span className="font-semibold">{stop.arrival_time_formatted}</span></div>
+                        <div>Delivered: <span className="text-emerald-600 dark:text-emerald-400 font-semibold">{Math.round(stop.delivered_activity_mbq).toLocaleString()} MBq</span></div>
+                        <div>Decay Loss: <span className="text-rose-600 dark:text-rose-400">-{Math.round(stop.decay_loss_mbq).toLocaleString()} MBq</span></div>
+                        <div className="text-slate-500 dark:text-zinc-400">Window: {stop.time_window}</div>
                       </div>
                     )}
                   </div>

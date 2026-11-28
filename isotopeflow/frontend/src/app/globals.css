@@ -1,11 +1,23 @@
 @import "tailwindcss";
 
 :root {
+  --background: #f8fafc;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --card-border: #e2e8f0;
+  --muted: #64748b;
+  --input-bg: #ffffff;
+  --table-head: #f1f5f9;
+}
+
+.dark {
   --background: #0b0f19;
   --foreground: #f3f4f6;
   --card: #111827;
   --card-border: #1f2937;
   --muted: #9ca3af;
+  --input-bg: #090d16;
+  --table-head: #090d16;
 }
 
 @theme inline {
@@ -16,50 +28,66 @@
 }
 
 body {
-  background-color: #0b0f19;
-  color: #f3f4f6;
-  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   overflow-x: hidden;
+  line-height: 1.5;
 }
 
-/* Ensure tabular numbers for exact columnar monospace alignment */
+/* Ensure tabular numbers for exact columnar alignment */
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-/* Operational Command Center Scrollbars */
+/* Scrollbars */
 ::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #0b0f19;
+  background: var(--background);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #1f2937;
-  border-radius: 2px;
+  background: var(--card-border);
+  border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #374151;
+  background: var(--muted);
 }
 
-/* CARTO Dark Matter Leaflet Popup Styling */
-.leaflet-popup-content-wrapper {
-  background: #0B0F19 !important;
-  color: #F3F4F6 !important;
+/* Leaflet Popup Styling */
+.dark .leaflet-popup-content-wrapper {
+  background: #0b0f19 !important;
+  color: #f3f4f6 !important;
   border: 1px solid #374151 !important;
   border-radius: 8px !important;
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.8) !important;
 }
 
-.leaflet-popup-tip {
-  background: #0B0F19 !important;
+.dark .leaflet-popup-tip {
+  background: #0b0f19 !important;
   border: 1px solid #374151 !important;
 }
 
+.light .leaflet-popup-content-wrapper,
+:not(.dark) .leaflet-popup-content-wrapper {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 8px !important;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1) !important;
+}
+
+.light .leaflet-popup-tip,
+:not(.dark) .leaflet-popup-tip {
+  background: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+}
+
 .leaflet-container {
-  font-family: var(--font-geist-mono), monospace !important;
+  font-family: var(--font-sans), monospace !important;
 }

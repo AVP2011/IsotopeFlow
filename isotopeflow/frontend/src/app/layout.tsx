@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { ThemeProvider } from "@/context/ThemeContext";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -36,9 +37,10 @@ export default function RootLayout({
     <html
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full dark`}
+      suppressHydrationWarning
     >
-      <body className="min-h-full bg-[#080C15] text-slate-100 antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
-        {children}
+      <body className="min-h-full bg-slate-50 dark:bg-[#0B0F19] text-slate-900 dark:text-zinc-100 antialiased selection:bg-blue-500/20 selection:text-blue-500 transition-colors duration-150">
+        <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>
   );

@@ -80,28 +80,30 @@ export function RoutingDispatchPanel() {
   return (
     <div className="space-y-6">
       {/* Corridor Selector & Configuration Controls */}
-      <div className="flex flex-wrap items-center justify-between gap-4 p-4 rounded-xl bg-[#111827] border border-zinc-800">
+      <div className="flex flex-wrap items-center justify-between gap-4 p-5 rounded-xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-zinc-800 shadow-xs">
         <div>
-          <div className="flex items-center gap-2">
-            <Truck className="w-4 h-4 text-emerald-400" />
-            <h2 className="text-sm font-bold text-white uppercase tracking-wider font-mono">
+          <div className="flex items-center gap-2.5">
+            <div className="p-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/80 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
+              <Truck className="w-4 h-4" />
+            </div>
+            <h2 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider font-sans">
               Decay-Aware Vehicle Routing with Time Windows (VRPTW-D)
             </h2>
           </div>
-          <p className="text-xs text-zinc-400 mt-0.5 font-mono">
-            Coupled radioactive payload dispatch back-calculation under AERB Transport Index limits.
+          <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
+            Route-coupled radioactive payload dispatch back-calculation under AERB Transport Index limits.
           </p>
         </div>
 
         {/* Corridor Pill Switcher */}
-        <div className="flex items-center gap-1.5 bg-[#090D16] p-1 rounded-lg border border-zinc-800">
+        <div className="flex items-center gap-1.5 bg-slate-100 dark:bg-[#090D16] p-1.5 rounded-lg border border-slate-200 dark:border-zinc-800">
           <button
             id="corridor-delhi-btn"
             onClick={() => setCorridor("delhi_ncr")}
-            className={`px-3 py-1.5 rounded-md text-xs font-mono font-medium transition-all ${
+            className={`px-3.5 py-1.5 rounded-md text-xs font-medium transition-all ${
               corridor === "delhi_ncr"
-                ? "bg-zinc-800 text-white shadow-sm"
-                : "text-zinc-400 hover:text-zinc-200"
+                ? "bg-white dark:bg-zinc-800 text-slate-900 dark:text-white shadow-xs font-semibold"
+                : "text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200"
             }`}
           >
             Delhi-NCR (Urban)
@@ -109,10 +111,10 @@ export function RoutingDispatchPanel() {
           <button
             id="corridor-mumbai-btn"
             onClick={() => setCorridor("mumbai_pune")}
-            className={`px-3 py-1.5 rounded-md text-xs font-mono font-medium transition-all ${
+            className={`px-3.5 py-1.5 rounded-md text-xs font-medium transition-all ${
               corridor === "mumbai_pune"
-                ? "bg-zinc-800 text-white shadow-sm"
-                : "text-zinc-400 hover:text-zinc-200"
+                ? "bg-white dark:bg-zinc-800 text-slate-900 dark:text-white shadow-xs font-semibold"
+                : "text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200"
             }`}
           >
             Mumbai-Pune (Intercity)
@@ -121,14 +123,16 @@ export function RoutingDispatchPanel() {
       </div>
 
       {/* Parameter Control Strip */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 p-3.5 rounded-xl bg-[#111827] border border-zinc-800 text-xs">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 p-4 rounded-xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-zinc-800 text-xs shadow-xs">
         <div>
-          <label className="block text-zinc-400 font-mono text-[11px] mb-1">Payload Radioisotope</label>
+          <label className="block text-slate-600 dark:text-zinc-400 text-xs font-medium mb-1.5">
+            Payload Radioisotope
+          </label>
           <select
             id="routing-isotope-select"
             value={isotope}
             onChange={(e) => setIsotope(e.target.value)}
-            className="w-full bg-[#090D16] border border-zinc-800 rounded px-2.5 py-1.5 text-zinc-200 font-mono focus:outline-none focus:border-zinc-600"
+            className="w-full bg-slate-50 dark:bg-[#090D16] border border-slate-200 dark:border-zinc-800 rounded-lg px-3 py-2 text-slate-800 dark:text-zinc-200 focus:outline-none focus:border-blue-500 font-mono text-xs"
           >
             <option value="Tc-99m">Tc-99m (t1/2 = 6.01 h)</option>
             <option value="F-18">F-18 (t1/2 = 1.83 h)</option>
@@ -139,10 +143,10 @@ export function RoutingDispatchPanel() {
         </div>
 
         <div>
-          <label className="block text-zinc-400 font-mono text-[11px] mb-1">
+          <label className="block text-slate-600 dark:text-zinc-400 text-xs font-medium mb-1.5">
             AERB TI Limit (Pkg Cat-III)
           </label>
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-2">
             <input
               type="number"
               step="0.5"
@@ -150,17 +154,17 @@ export function RoutingDispatchPanel() {
               max="50.0"
               value={maxVehicleTi}
               onChange={(e) => setMaxVehicleTi(parseFloat(e.target.value) || 10.0)}
-              className="w-full bg-[#090D16] border border-zinc-800 rounded px-2.5 py-1.5 text-zinc-200 font-mono focus:outline-none focus:border-zinc-600"
+              className="w-full bg-slate-50 dark:bg-[#090D16] border border-slate-200 dark:border-zinc-800 rounded-lg px-3 py-2 text-slate-800 dark:text-zinc-200 focus:outline-none focus:border-blue-500 font-mono text-xs"
             />
-            <span className="text-zinc-500 font-mono text-[11px]">TI</span>
+            <span className="text-slate-500 dark:text-zinc-500 font-mono text-xs">TI</span>
           </div>
         </div>
 
         <div>
-          <label className="block text-zinc-400 font-mono text-[11px] mb-1">
+          <label className="block text-slate-600 dark:text-zinc-400 text-xs font-medium mb-1.5">
             Average Corridor Speed
           </label>
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-2">
             <input
               type="number"
               step="5"
@@ -168,9 +172,9 @@ export function RoutingDispatchPanel() {
               max="90"
               value={speedKmh}
               onChange={(e) => setSpeedKmh(parseFloat(e.target.value) || 35.0)}
-              className="w-full bg-[#090D16] border border-zinc-800 rounded px-2.5 py-1.5 text-zinc-200 font-mono focus:outline-none focus:border-zinc-600"
+              className="w-full bg-slate-50 dark:bg-[#090D16] border border-slate-200 dark:border-zinc-800 rounded-lg px-3 py-2 text-slate-800 dark:text-zinc-200 focus:outline-none focus:border-blue-500 font-mono text-xs"
             />
-            <span className="text-zinc-500 font-mono text-[11px]">km/h</span>
+            <span className="text-slate-500 dark:text-zinc-500 font-mono text-xs">km/h</span>
           </div>
         </div>
 
@@ -179,11 +183,11 @@ export function RoutingDispatchPanel() {
             id="solve-routing-btn"
             onClick={handleSolve}
             disabled={solving || loading}
-            className="w-full bg-zinc-100 hover:bg-white text-zinc-950 font-mono font-semibold py-1.5 px-3 rounded flex items-center justify-center gap-1.5 transition disabled:opacity-50"
+            className="w-full bg-slate-900 hover:bg-slate-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-950 font-semibold py-2 px-3 rounded-lg flex items-center justify-center gap-2 transition disabled:opacity-50 text-xs shadow-xs"
           >
             {solving ? (
               <>
-                <RotateCcw className="w-3.5 h-3.5 animate-spin text-zinc-800" />
+                <RotateCcw className="w-3.5 h-3.5 animate-spin" />
                 <span>Solving 2-Opt...</span>
               </>
             ) : (
@@ -197,15 +201,15 @@ export function RoutingDispatchPanel() {
       </div>
 
       {error && (
-        <div className="p-3 rounded-lg bg-rose-950/40 border border-rose-800/80 text-xs font-mono text-rose-300 flex items-center justify-between">
+        <div className="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/80 text-xs text-rose-700 dark:text-rose-300 flex items-center justify-between">
           <span>{error}</span>
-          <button onClick={loadData} className="px-2 py-0.5 bg-rose-900/60 rounded text-rose-200">
+          <button onClick={loadData} className="px-2.5 py-1 bg-rose-100 dark:bg-rose-900/60 rounded text-rose-800 dark:text-rose-200 font-medium">
             Retry
           </button>
         </div>
       )}
 
-      {/* High-Density KPI Cards with Radial Gauge */}
+      {/* KPI Cards */}
       {loading ? (
         <div className="grid grid-cols-2 lg:grid-cols-6 gap-3">
           {Array.from({ length: 6 }).map((_, i) => (
@@ -218,25 +222,25 @@ export function RoutingDispatchPanel() {
             title="STOPS SERVED"
             value={routeResult.total_hospitals_served}
             subtitle="100% Demand Met"
-            icon={<MapPin className="w-4 h-4 text-zinc-400" />}
+            icon={<MapPin className="w-4 h-4 text-slate-400 dark:text-zinc-400" />}
           />
           <MetricCard
-            title="TRANSIT DISTANCE"
+            title="TOTAL DISTANCE"
             value={`${routeResult.total_distance_km.toFixed(1)} km`}
             subtitle="Calibrated Matrix"
-            icon={<Truck className="w-4 h-4 text-zinc-400" />}
+            icon={<Truck className="w-4 h-4 text-slate-400 dark:text-zinc-400" />}
           />
           <MetricCard
             title="TRANSIT TIME"
             value={`${routeResult.total_transit_time_hours.toFixed(2)} h`}
             subtitle="Incl. Handover Delays"
-            icon={<Clock className="w-4 h-4 text-zinc-400" />}
+            icon={<Clock className="w-4 h-4 text-slate-400 dark:text-zinc-400" />}
           />
           <MetricCard
             title="DISPATCH REQ. (A₀)"
             value={`${Math.round(routeResult.total_initial_dispatch_mbq).toLocaleString()} MBq`}
             subtitle="At Radiopharmacy"
-            icon={<Zap className="w-4 h-4 text-amber-400" />}
+            icon={<Zap className="w-4 h-4 text-amber-500" />}
             badge="Route-Coupled"
             badgeColor="amber"
           />
@@ -244,15 +248,15 @@ export function RoutingDispatchPanel() {
             title="IN-TRANSIT DECAY"
             value={`${routeResult.decay_loss_percentage.toFixed(1)}%`}
             subtitle={`-${Math.round(routeResult.total_decay_loss_mbq).toLocaleString()} MBq`}
-            icon={<Radio className="w-4 h-4 text-rose-400" />}
+            icon={<Radio className="w-4 h-4 text-rose-500" />}
             badge="Thermal Loss"
             badgeColor="rose"
           />
           <MetricCard
-            title="AERB TI COMPLIANCE"
+            title="AERB TI LIMIT"
             value={`${primaryRoute?.vehicle_ti.toFixed(2) || "0.00"}`}
             subtitle={`Limit: ${maxVehicleTi.toFixed(1)} TI`}
-            icon={<ShieldCheck className="w-4 h-4 text-emerald-400" />}
+            icon={<ShieldCheck className="w-4 h-4 text-emerald-500" />}
             gauge={{
               value: primaryRoute?.vehicle_ti || 0,
               max: maxVehicleTi,
@@ -263,23 +267,23 @@ export function RoutingDispatchPanel() {
         </div>
       ) : null}
 
-      {/* SVG Corridor Decay-Reach Map (Requirement #1) */}
+      {/* CARTO Dark Matter Leaflet Heatmap */}
       <CorridorHeatmap
         corridor={corridor}
         isotope={isotope}
         routes={routeResult?.routes || []}
       />
 
-      {/* Detailed Monospace Table for Delivery Stops */}
-      <div className="rounded-xl bg-[#111827] border border-zinc-800 overflow-hidden">
-        <div className="p-3.5 border-b border-zinc-800 flex items-center justify-between">
+      {/* Delivery Schedule Monospace Table */}
+      <div className="rounded-xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-zinc-800 overflow-hidden shadow-xs">
+        <div className="p-4 border-b border-slate-200 dark:border-zinc-800 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Clock className="w-4 h-4 text-zinc-400" />
-            <h3 className="text-xs font-semibold text-zinc-200 uppercase tracking-wider font-mono">
+            <Clock className="w-4 h-4 text-slate-400 dark:text-zinc-400" />
+            <h3 className="text-xs font-bold text-slate-900 dark:text-zinc-100 uppercase tracking-wider font-sans">
               Route-Coupled Delivery Schedule & Bateman Decay Loss
             </h3>
           </div>
-          <span className="text-[11px] font-mono text-zinc-500">
+          <span className="text-xs font-mono text-slate-500 dark:text-zinc-500">
             Corridor: {corridor.toUpperCase()}
           </span>
         </div>
@@ -291,52 +295,52 @@ export function RoutingDispatchPanel() {
         ) : primaryRoute && primaryRoute.stops.length > 0 ? (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs border-collapse">
-              <thead className="bg-[#090D16] text-zinc-400 font-mono border-b border-zinc-800 text-[11px]">
+              <thead className="bg-slate-50 dark:bg-[#090D16] text-slate-500 dark:text-zinc-400 font-mono border-b border-slate-200 dark:border-zinc-800 text-[11px]">
                 <tr>
-                  <th className="py-2.5 px-3.5">Stop</th>
-                  <th className="py-2.5 px-3.5">Hospital Node</th>
-                  <th className="py-2.5 px-3.5">Arrival (tᵢ)</th>
-                  <th className="py-2.5 px-3.5">Time Window</th>
-                  <th className="py-2.5 px-3.5">Window Status</th>
-                  <th className="py-2.5 px-3.5 text-right">Delivered Activity</th>
-                  <th className="py-2.5 px-3.5 text-right">Dispatch Req. (A₀)</th>
-                  <th className="py-2.5 px-3.5 text-right">Decay Loss</th>
+                  <th className="py-3 px-4">Stop</th>
+                  <th className="py-3 px-4">Hospital Node</th>
+                  <th className="py-3 px-4">Arrival (tᵢ)</th>
+                  <th className="py-3 px-4">Time Window</th>
+                  <th className="py-3 px-4">Status</th>
+                  <th className="py-3 px-4 text-right">Delivered Activity</th>
+                  <th className="py-3 px-4 text-right">Dispatch Req. (A₀)</th>
+                  <th className="py-3 px-4 text-right">Decay Loss</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-800/80 font-mono text-zinc-300 tabular-nums">
+              <tbody className="divide-y divide-slate-100 dark:divide-zinc-800/80 font-mono text-slate-700 dark:text-zinc-300 tabular-nums">
                 {primaryRoute.stops.map((stop) => (
-                  <tr key={stop.stop_index} className="hover:bg-zinc-800/40 transition">
-                    <td className="py-2.5 px-3.5 font-bold text-zinc-400">#{stop.stop_index}</td>
-                    <td className="py-2.5 px-3.5">
-                      <span className="font-semibold text-white">{stop.hospital_name}</span>
-                      <span className="text-[10px] text-zinc-500 block font-normal">{stop.city}</span>
+                  <tr key={stop.stop_index} className="hover:bg-slate-50/80 dark:hover:bg-zinc-800/40 transition">
+                    <td className="py-3 px-4 font-bold text-slate-400 dark:text-zinc-400">#{stop.stop_index}</td>
+                    <td className="py-3 px-4 font-sans">
+                      <span className="font-semibold text-slate-900 dark:text-white block">{stop.hospital_name}</span>
+                      <span className="text-[11px] text-slate-400 dark:text-zinc-500">{stop.city}</span>
                     </td>
-                    <td className="py-2.5 px-3.5 text-white">
+                    <td className="py-3 px-4 font-semibold text-slate-900 dark:text-white">
                       {stop.arrival_time_formatted}
-                      <span className="text-zinc-500 text-[10px] ml-1">
+                      <span className="text-slate-400 dark:text-zinc-500 text-[10px] ml-1 font-normal">
                         (+{stop.transit_time_from_prev_hours.toFixed(2)}h)
                       </span>
                     </td>
-                    <td className="py-2.5 px-3.5 text-zinc-400">{stop.time_window}</td>
-                    <td className="py-2.5 px-3.5">
+                    <td className="py-3 px-4 text-slate-600 dark:text-zinc-400">{stop.time_window}</td>
+                    <td className="py-3 px-4">
                       {stop.is_on_time ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-950/60 text-emerald-400 border border-emerald-800/80 text-[10px] font-semibold">
-                          <CheckCircle className="w-3 h-3 text-emerald-400" />
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/80 text-[11px] font-semibold">
+                          <CheckCircle className="w-3 h-3 text-emerald-500" />
                           On-Time
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-950/60 text-rose-400 border border-rose-800/80 text-[10px] font-semibold">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-800/80 text-[11px] font-semibold">
                           Late Window
                         </span>
                       )}
                     </td>
-                    <td className="py-2.5 px-3.5 text-right font-semibold text-white">
+                    <td className="py-3 px-4 text-right font-semibold text-slate-900 dark:text-white">
                       {Math.round(stop.delivered_activity_mbq).toLocaleString()} MBq
                     </td>
-                    <td className="py-2.5 px-3.5 text-right font-semibold text-amber-400">
+                    <td className="py-3 px-4 text-right font-semibold text-amber-600 dark:text-amber-400">
                       {Math.round(stop.required_dispatch_activity_mbq).toLocaleString()} MBq
                     </td>
-                    <td className="py-2.5 px-3.5 text-right text-rose-400">
+                    <td className="py-3 px-4 text-right text-rose-600 dark:text-rose-400">
                       -{Math.round(stop.decay_loss_mbq).toLocaleString()} MBq
                     </td>
                   </tr>
@@ -349,31 +353,31 @@ export function RoutingDispatchPanel() {
 
       {/* 3-Algorithm Comparative Benchmark Table */}
       {corridorBenchmarkData && (
-        <div className="rounded-xl bg-[#111827] border border-zinc-800 p-4">
-          <div className="flex items-center justify-between mb-3 border-b border-zinc-800 pb-2">
-            <h3 className="text-xs font-semibold text-zinc-200 uppercase tracking-wider font-mono flex items-center gap-1.5">
-              <Gauge className="w-3.5 h-3.5 text-emerald-400" />
-              Algorithm Benchmark ({corridor.replace("_", "-").toUpperCase()})
+        <div className="rounded-xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-zinc-800 p-5 shadow-xs">
+          <div className="flex items-center justify-between mb-4 border-b border-slate-200 dark:border-zinc-800 pb-3">
+            <h3 className="text-xs font-bold text-slate-900 dark:text-zinc-200 uppercase tracking-wider font-sans flex items-center gap-2">
+              <Gauge className="w-4 h-4 text-emerald-500" />
+              Algorithm Benchmark Evaluation ({corridor.replace("_", "-").toUpperCase()})
             </h3>
-            <span className="text-[10px] font-mono text-zinc-400 bg-zinc-800 px-2 py-0.5 rounded">
+            <span className="text-[11px] font-mono text-slate-600 dark:text-zinc-400 bg-slate-100 dark:bg-zinc-800 px-2.5 py-0.5 rounded-full">
               Verified Benchmark
             </span>
           </div>
 
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs border-collapse">
-              <thead className="bg-[#090D16] text-zinc-400 font-mono border-b border-zinc-800 text-[11px]">
+              <thead className="bg-slate-50 dark:bg-[#090D16] text-slate-500 dark:text-zinc-400 font-mono border-b border-slate-200 dark:border-zinc-800 text-[11px]">
                 <tr>
-                  <th className="py-2 px-3">Method</th>
-                  <th className="py-2 px-3">Distance</th>
-                  <th className="py-2 px-3">Transit Time</th>
-                  <th className="py-2 px-3">Delivered</th>
-                  <th className="py-2 px-3">Decay Loss</th>
-                  <th className="py-2 px-3">On-Time %</th>
-                  <th className="py-2 px-3">Vehicle TI</th>
+                  <th className="py-2.5 px-3.5">Method</th>
+                  <th className="py-2.5 px-3.5">Distance</th>
+                  <th className="py-2.5 px-3.5">Transit Time</th>
+                  <th className="py-2.5 px-3.5">Delivered</th>
+                  <th className="py-2.5 px-3.5">Decay Loss</th>
+                  <th className="py-2.5 px-3.5">On-Time %</th>
+                  <th className="py-2.5 px-3.5">Vehicle TI</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-800/80 font-mono text-zinc-300 tabular-nums">
+              <tbody className="divide-y divide-slate-100 dark:divide-zinc-800/80 font-mono text-slate-700 dark:text-zinc-300 tabular-nums">
                 {Object.entries(corridorBenchmarkData).map(([key, res]) => {
                   const isProposed = key === "proposed_vrptw_d";
                   const label =
@@ -388,33 +392,33 @@ export function RoutingDispatchPanel() {
                       key={key}
                       className={
                         isProposed
-                          ? "bg-zinc-800/40 border-l-2 border-emerald-500 font-semibold"
-                          : "hover:bg-zinc-800/20"
+                          ? "bg-emerald-50/50 dark:bg-zinc-800/40 border-l-3 border-emerald-500 font-semibold"
+                          : "hover:bg-slate-50 dark:hover:bg-zinc-800/20"
                       }
                     >
-                      <td className="py-2.5 px-3">
-                        <span className={isProposed ? "text-emerald-400" : "text-zinc-300"}>
+                      <td className="py-3 px-3.5 font-sans">
+                        <span className={isProposed ? "text-emerald-700 dark:text-emerald-400 font-bold" : "text-slate-800 dark:text-zinc-300"}>
                           {label}
                         </span>
                       </td>
-                      <td className="py-2.5 px-3">{res.total_distance_km.toFixed(1)} km</td>
-                      <td className="py-2.5 px-3">{res.total_transit_time_hours.toFixed(2)} h</td>
-                      <td className="py-2.5 px-3">{Math.round(res.total_delivered_mbq).toLocaleString()} MBq</td>
-                      <td className="py-2.5 px-3 text-rose-400">{res.decay_loss_percentage.toFixed(1)}%</td>
-                      <td className="py-2.5 px-3">
+                      <td className="py-3 px-3.5">{res.total_distance_km.toFixed(1)} km</td>
+                      <td className="py-3 px-3.5">{res.total_transit_time_hours.toFixed(2)} h</td>
+                      <td className="py-3 px-3.5">{Math.round(res.total_delivered_mbq).toLocaleString()} MBq</td>
+                      <td className="py-3 px-3.5 text-rose-600 dark:text-rose-400">{res.decay_loss_percentage.toFixed(1)}%</td>
+                      <td className="py-3 px-3.5">
                         <span
                           className={
                             res.on_time_percentage === 100
-                              ? "text-emerald-400"
+                              ? "text-emerald-600 dark:text-emerald-400 font-bold"
                               : res.on_time_percentage >= 80
-                              ? "text-amber-400"
-                              : "text-rose-400"
+                              ? "text-amber-600 dark:text-amber-400"
+                              : "text-rose-600 dark:text-rose-400"
                           }
                         >
                           {res.on_time_percentage.toFixed(0)}%
                         </span>
                       </td>
-                      <td className="py-2.5 px-3 text-zinc-400">{res.vehicle_ti.toFixed(2)} TI</td>
+                      <td className="py-3 px-3.5 text-slate-500 dark:text-zinc-400">{res.vehicle_ti.toFixed(2)} TI</td>
                     </tr>
                   );
                 })}
