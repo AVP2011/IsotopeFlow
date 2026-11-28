@@ -45,3 +45,21 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background: #374151;
 }
+
+/* CARTO Dark Matter Leaflet Popup Styling */
+.leaflet-popup-content-wrapper {
+  background: #0B0F19 !important;
+  color: #F3F4F6 !important;
+  border: 1px solid #374151 !important;
+  border-radius: 8px !important;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.8) !important;
+}
+
+.leaflet-popup-tip {
+  background: #0B0F19 !important;
+  border: 1px solid #374151 !important;
+}
+
+.leaflet-container {
+  font-family: var(--font-geist-mono), monospace !important;
+}
